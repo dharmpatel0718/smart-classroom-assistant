@@ -13,6 +13,573 @@ import AnalyticsView from './views/AnalyticsView';
 import SettingsView from './views/SettingsView';
 import LandingPage from './views/LandingPage';
 
+function StudyBackground() {
+  const icons = [
+    // Graduation Cap
+    {
+      viewBox: "0 0 24 24",
+      paths: (
+        <>
+          <path d="M2 10L12 5L22 10L12 15L2 10Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+          <path d="M6 12V17C6 18.5 8.7 20 12 20C15.3 20 18 18.5 18 17V12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+          <path d="M21 10V16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+        </>
+      )
+    },
+    // Book
+    {
+      viewBox: "0 0 24 24",
+      paths: (
+        <path d="M4 19.5V15M4 15V4.5C4 3.7 4.7 3 5.5 3H20V17H6.5C5.1 17 4 18.1 4 19.5ZM4 19.5C4 20.9 5.1 22 6.5 22H20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+      )
+    },
+    // Pencil
+    {
+      viewBox: "0 0 24 24",
+      paths: (
+        <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+      )
+    },
+    // Lightbulb
+    {
+      viewBox: "0 0 24 24",
+      paths: (
+        <path d="M15 14c.8-.7 1.3-1.8 1.3-3a5 5 0 0 0-10 0c0 1.2.5 2.3 1.3 3m1.4 3h6m-5 3h4m-2-12v2m-3.5 1.5l1.4 1.4m5.6 0l1.4-1.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+      )
+    },
+    // Atom
+    {
+      viewBox: "0 0 24 24",
+      paths: (
+        <>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+          <ellipse cx="12" cy="12" rx="10" ry="3" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="3" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(90 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="3" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(150 12 12)"/>
+        </>
+      )
+    },
+    // Globe
+    {
+      viewBox: "0 0 24 24",
+      paths: (
+        <>
+          <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+          <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+        </>
+      )
+    },
+    // Certificate
+    {
+      viewBox: "0 0 24 24",
+      paths: (
+        <>
+          <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M8.2 13.5L5 21l3-2 3 2-1.8-4.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+          <path d="M2 12H5M19 12h3M12 2v3M12 19v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+        </>
+      )
+    }
+  ];
+
+  const [items] = useState(() => {
+    return Array.from({ length: 15 }).map((_, i) => {
+      const icon = icons[i % icons.length];
+      return {
+        id: i,
+        icon,
+        left: `${(i * 7.5 + Math.random() * 5) % 95 + 2.5}%`,
+        top: `${(i * 11 + Math.random() * 8) % 90 + 5}%`,
+        size: Math.round(Math.random() * 25 + 30),
+        delay: `${Math.random() * -20}s`,
+        duration: `${Math.random() * 15 + 25}s`,
+        scale: (Math.random() * 0.4 + 0.8).toFixed(2),
+        rotSpeed: `${(Math.random() * 20 + 20).toFixed(1)}s`
+      };
+    });
+  });
+
+  return (
+    <div className="animated-study-bg">
+      {items.map(item => (
+        <div
+          key={item.id}
+          className="floating-3d-element"
+          style={{
+            left: item.left,
+            top: item.top,
+            width: `${item.size}px`,
+            height: `${item.size}px`,
+            animationDelay: item.delay,
+            animationDuration: item.duration,
+            '--el-scale': item.scale,
+            '--rot-speed': item.rotSpeed
+          }}
+        >
+          <svg viewBox={item.icon.viewBox} className="floating-svg">
+            {item.icon.paths}
+          </svg>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProfileModalContent({ currentUser, setCurrentUser, db, showToast }) {
+  const [activeTab, setActiveTab] = useState('profile');
+  
+  // Tab 1: Profile State
+  const [mobile, setMobile] = useState(currentUser.mobile || '');
+  const [bio, setBio] = useState(currentUser.bio || '');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+
+  // Tab 2: Security State
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+
+  // Tab 3: Preferences State
+  const [darkMode, setDarkMode] = useState(() => {
+    return document.body.classList.contains('dark-theme');
+  });
+  const [emailNotifications, setEmailNotifications] = useState(
+    currentUser.notifications?.email !== false
+  );
+  const [smsNotifications, setSmsNotifications] = useState(
+    currentUser.notifications?.sms === true
+  );
+  const [isSavingPrefs, setIsSavingPrefs] = useState(false);
+
+  // Handle Dark Theme Toggle
+  const handleThemeToggle = (e) => {
+    const checked = e.target.checked;
+    setDarkMode(checked);
+    if (checked) {
+      document.body.classList.add('dark-theme');
+      localStorage.setItem('sca_dark_theme', 'true');
+    } else {
+      document.body.classList.remove('dark-theme');
+      localStorage.setItem('sca_dark_theme', 'false');
+    }
+    showToast(`Dark Mode ${checked ? 'enabled' : 'disabled'}`, 'info');
+  };
+
+  // Handle Save Profile Details (Mobile & Bio)
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    if (!/^\d{10}$/.test(mobile)) {
+      showToast("Mobile number must be exactly 10 digits.", "danger");
+      return;
+    }
+
+    setIsSavingProfile(true);
+    try {
+      const res = await fetch(`${API_BASE}/auth/update-profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.id || currentUser._id,
+          mobile,
+          bio,
+          notifications: currentUser.notifications || { email: true, sms: false }
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        sessionStorage.setItem('sca_current_user', JSON.stringify(data));
+        setCurrentUser(data);
+        showToast("Profile details updated successfully!", "success");
+      } else {
+        showToast(data.error || "Failed to update profile.", "danger");
+      }
+    } catch (err) {
+      showToast("Server connection error.", "danger");
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  // Handle Save System Preferences (Notifications)
+  const handleSavePreferences = async (e) => {
+    e.preventDefault();
+    setIsSavingPrefs(true);
+    try {
+      const res = await fetch(`${API_BASE}/auth/update-profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.id || currentUser._id,
+          mobile: currentUser.mobile || '',
+          bio: currentUser.bio || '',
+          notifications: { email: emailNotifications, sms: smsNotifications }
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        sessionStorage.setItem('sca_current_user', JSON.stringify(data));
+        setCurrentUser(data);
+        showToast("Preferences saved successfully!", "success");
+      } else {
+        showToast(data.error || "Failed to save preferences.", "danger");
+      }
+    } catch (err) {
+      showToast("Server connection error.", "danger");
+    } finally {
+      setIsSavingPrefs(false);
+    }
+  };
+
+  // Handle Update Password
+  const handleUpdatePassword = async (e) => {
+    e.preventDefault();
+    if (!oldPassword || !newPassword || !confirmPassword) {
+      showToast("All password fields are required.", "danger");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showToast("New passwords do not match.", "danger");
+      return;
+    }
+    const strongPasswordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).+$/;
+    if (!strongPasswordRegex.test(newPassword)) {
+      showToast("Password must contain at least 1 uppercase letter, 1 number, and 1 special character.", "danger");
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      const res = await fetch(`${API_BASE}/auth/change-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.id || currentUser._id,
+          oldPassword,
+          newPassword
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        sessionStorage.setItem('sca_current_user', JSON.stringify(data));
+        setCurrentUser(data);
+        showToast("Password changed successfully!", "success");
+        setOldPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+      } else {
+        showToast(data.error || "Failed to update password.", "danger");
+      }
+    } catch (err) {
+      showToast("Server connection error.", "danger");
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
+  // Export Data JSON Function
+  const handleExportData = () => {
+    try {
+      const userId = currentUser.id || currentUser._id;
+      const userName = currentUser.name || '';
+      
+      const userCourses = db.courses.filter(c => 
+        currentUser.role === 'teacher' ? c.teacherId === userId : true
+      );
+
+      const userNotes = db.notes.filter(n => 
+        currentUser.role === 'teacher' ? n.uploadedBy === userName : true
+      );
+
+      const userSubmissions = db.submissions.filter(s => 
+        currentUser.role === 'student' ? s.studentId === userId : true
+      );
+
+      const userQuizScores = db.quiz_scores.filter(qs => 
+        qs.studentId === userId
+      );
+
+      const userAttendance = db.attendance.map(att => {
+        if (currentUser.role === 'student') {
+          return {
+            date: att.date,
+            courseId: att.courseId,
+            status: att.students[userId] ? 'Present' : 'Absent'
+          };
+        }
+        return att;
+      });
+
+      const exportObj = {
+        exportedAt: new Date().toISOString(),
+        profile: {
+          name: currentUser.name,
+          email: currentUser.email,
+          role: currentUser.role,
+          rollNo: currentUser.rollNo || null,
+          mobile: currentUser.mobile || null,
+          bio: currentUser.bio || null,
+          notifications: currentUser.notifications || { email: true, sms: false }
+        },
+        classroomHistory: {
+          coursesCount: userCourses.length,
+          notesCount: userNotes.length,
+          submissionsCount: userSubmissions.length,
+          quizScoresCount: userQuizScores.length,
+          courses: userCourses,
+          notes: userNotes,
+          submissions: userSubmissions,
+          quizScores: userQuizScores,
+          attendance: userAttendance
+        }
+      };
+
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObj, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "my_classroom_data.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+
+      showToast("Data exported successfully as JSON!", "success");
+    } catch (err) {
+      console.error(err);
+      showToast("Failed to export data.", "danger");
+    }
+  };
+
+  return (
+    <div className="profile-modal-layout">
+      {/* Sidebar Tabs */}
+      <div className="profile-sidebar-tabs">
+        <button 
+          className={`profile-tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
+          onClick={() => setActiveTab('profile')}
+        >
+          My Profile
+        </button>
+        <button 
+          className={`profile-tab-btn ${activeTab === 'security' ? 'active' : ''}`}
+          onClick={() => setActiveTab('security')}
+        >
+          Security
+        </button>
+        <button 
+          className={`profile-tab-btn ${activeTab === 'preferences' ? 'active' : ''}`}
+          onClick={() => setActiveTab('preferences')}
+        >
+          Preferences
+        </button>
+        <button 
+          className={`profile-tab-btn ${activeTab === 'exporter' ? 'active' : ''}`}
+          onClick={() => setActiveTab('exporter')}
+        >
+          Export Data
+        </button>
+      </div>
+
+      {/* Main Content Pane */}
+      <div className="profile-content-pane">
+        {activeTab === 'profile' && (
+          <div>
+            <h3 className="profile-section-title">Academic Profile</h3>
+            
+            {/* Read-Only Displays */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
+              <div style={{ background: 'var(--bg-item)', border: '1px solid var(--border-color)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Full Name</div>
+                <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>{currentUser.name}</div>
+              </div>
+              <div style={{ background: 'var(--bg-item)', border: '1px solid var(--border-color)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Email Address</div>
+                <div style={{ fontWeight: '600', color: 'var(--text-main)', wordBreak: 'break-all' }}>{currentUser.email}</div>
+              </div>
+              <div style={{ background: 'var(--bg-item)', border: '1px solid var(--border-color)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Academic Role</div>
+                <div style={{ fontWeight: '600', color: 'var(--color-secondary)' }}>{currentUser.role.toUpperCase()}</div>
+              </div>
+              {currentUser.rollNo && (
+                <div style={{ background: 'var(--bg-item)', border: '1px solid var(--border-color)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Roll Number</div>
+                  <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>{currentUser.rollNo}</div>
+                </div>
+              )}
+            </div>
+
+            {/* Editable Profile Form */}
+            <form onSubmit={handleSaveProfile}>
+              <div className="form-group">
+                <label className="form-label">Mobile Number</label>
+                <input 
+                  type="tel" 
+                  className="input-field" 
+                  placeholder="Enter 10-digit number"
+                  value={mobile}
+                  onChange={e => setMobile(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Status Bio</label>
+                <textarea 
+                  className="input-field" 
+                  placeholder="Describe your research interests, teaching philosophy, or status..."
+                  rows="3"
+                  value={bio}
+                  onChange={e => setBio(e.target.value)}
+                  style={{ resize: 'none', fontFamily: 'inherit' }}
+                />
+              </div>
+
+              <button type="submit" className="btn" disabled={isSavingProfile} style={{ width: '100%', marginTop: '8px' }}>
+                <span>{isSavingProfile ? 'Saving...' : 'Save Profile Details'}</span>
+              </button>
+            </form>
+          </div>
+        )}
+
+        {activeTab === 'security' && (
+          <div>
+            <h3 className="profile-section-title">Security & Password</h3>
+            <form onSubmit={handleUpdatePassword}>
+              <div className="form-group">
+                <label className="form-label">Current Password</label>
+                <input 
+                  type="password" 
+                  className="input-field" 
+                  placeholder="••••••••"
+                  value={oldPassword}
+                  onChange={e => setOldPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">New Password</label>
+                <input 
+                  type="password" 
+                  className="input-field" 
+                  placeholder="••••••••"
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  required
+                />
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                  Must contain at least 1 uppercase letter, 1 number, and 1 special character.
+                </span>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Confirm New Password</label>
+                <input 
+                  type="password" 
+                  className="input-field" 
+                  placeholder="••••••••"
+                  value={confirmPassword}
+                  onChange={e => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <button type="submit" className="btn" disabled={isUpdatingPassword} style={{ width: '100%', marginTop: '8px' }}>
+                <span>{isUpdatingPassword ? 'Updating...' : 'Change Password'}</span>
+              </button>
+            </form>
+          </div>
+        )}
+
+        {activeTab === 'preferences' && (
+          <div>
+            <h3 className="profile-section-title">App Preferences</h3>
+
+            {/* Dark Mode Switcher */}
+            <div className="settings-preference-row">
+              <div className="settings-preference-info">
+                <span className="settings-preference-title">Sleek Dark Mode</span>
+                <span className="settings-preference-desc">Switch between light and dark academic palettes.</span>
+              </div>
+              <label className="att-switch" style={{ position: 'relative', display: 'inline-block', width: '44px', height: '24px' }}>
+                <input 
+                  type="checkbox" 
+                  className="att-checkbox-input" 
+                  style={{ opacity: 0, width: 0, height: 0 }}
+                  checked={darkMode}
+                  onChange={handleThemeToggle}
+                />
+                <span className="att-slider" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: darkMode ? 'var(--color-secondary)' : 'var(--text-muted)', transition: '.3s', borderRadius: '24px' }}></span>
+              </label>
+            </div>
+
+            {/* System Notification Toggles */}
+            <form onSubmit={handleSavePreferences} style={{ marginTop: '16px' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-main)', marginBottom: '10px' }}>Notification Channels</div>
+              
+              <div className="settings-preference-row">
+                <div className="settings-preference-info">
+                  <span className="settings-preference-title">Email Notifications</span>
+                  <span className="settings-preference-desc">Receive updates about assignments, notes, and grades via email.</span>
+                </div>
+                <label className="att-switch" style={{ position: 'relative', display: 'inline-block', width: '44px', height: '24px' }}>
+                  <input 
+                    type="checkbox" 
+                    className="att-checkbox-input" 
+                    style={{ opacity: 0, width: 0, height: 0 }}
+                    checked={emailNotifications}
+                    onChange={e => setEmailNotifications(e.target.checked)}
+                  />
+                  <span className="att-slider" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: emailNotifications ? 'var(--color-secondary)' : 'var(--text-muted)', transition: '.3s', borderRadius: '24px' }}></span>
+                </label>
+              </div>
+
+              <div className="settings-preference-row">
+                <div className="settings-preference-info">
+                  <span className="settings-preference-title">SMS Notifications</span>
+                  <span className="settings-preference-desc">Receive critical alerts and exam reminders directly to your mobile phone.</span>
+                </div>
+                <label className="att-switch" style={{ position: 'relative', display: 'inline-block', width: '44px', height: '24px' }}>
+                  <input 
+                    type="checkbox" 
+                    className="att-checkbox-input" 
+                    style={{ opacity: 0, width: 0, height: 0 }}
+                    checked={smsNotifications}
+                    onChange={e => setSmsNotifications(e.target.checked)}
+                  />
+                  <span className="att-slider" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: smsNotifications ? 'var(--color-secondary)' : 'var(--text-muted)', transition: '.3s', borderRadius: '24px' }}></span>
+                </label>
+              </div>
+
+              <button type="submit" className="btn btn-secondary" disabled={isSavingPrefs} style={{ width: '100%', marginTop: '8px' }}>
+                <span>{isSavingPrefs ? 'Saving Preferences...' : 'Save Notification Preferences'}</span>
+              </button>
+            </form>
+          </div>
+        )}
+
+        {activeTab === 'exporter' && (
+          <div>
+            <h3 className="profile-section-title">Data Exporter</h3>
+            <div style={{ background: 'var(--bg-item)', border: '1px solid var(--border-color)', padding: '16px', borderRadius: 'var(--radius-md)', marginBottom: '20px', lineHeight: '1.5' }}>
+              <p style={{ color: 'var(--text-main)', fontSize: '0.9rem', marginBottom: '8px', fontWeight: '500' }}>Export Academic & Personal History</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+                Download a secure JSON archive containing all your smart classroom metadata, including profile information, course registration, attendance, assignment logs, and quiz performance.
+              </p>
+            </div>
+            
+            <button className="btn" onClick={handleExportData} style={{ width: '100%' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '8px', verticalAlign: 'middle' }}>
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span style={{ verticalAlign: 'middle' }}>Export My Data (`my_classroom_data.json`)</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [currentUser, setCurrentUser] = useState(() => {
     const saved = sessionStorage.getItem('sca_current_user');
@@ -47,6 +614,16 @@ export default function App() {
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authMobile, setAuthMobile] = useState('');
+
+  // Initialize dark theme from localStorage on mount
+  useEffect(() => {
+    const isDark = localStorage.getItem('sca_dark_theme') === 'true';
+    if (isDark) {
+      document.body.classList.add('dark-theme');
+    } else {
+      document.body.classList.remove('dark-theme');
+    }
+  }, []);
 
   // Toast System
   const showToast = (message, type = 'info') => {
@@ -244,6 +821,7 @@ export default function App() {
 
   return (
     <>
+      <StudyBackground />
       {/* 0. LANDING PAGE - shown first before login */}
       {showLanding && !currentUser && (
         <LandingPage
@@ -386,7 +964,17 @@ export default function App() {
             </div>
 
             <div className="sidebar-footer">
-              <div className="user-profile-badge">
+              <div 
+                className="user-profile-badge"
+                onClick={() => setModalContent(
+                  <ProfileModalContent 
+                    currentUser={currentUser} 
+                    setCurrentUser={setCurrentUser} 
+                    db={db} 
+                    showToast={showToast} 
+                  />
+                )}
+              >
                 <div className="avatar">{currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}</div>
                 <div className="user-info">
                   <span className="user-name">{currentUser.name}</span>

@@ -181,5 +181,19 @@ export default function DashboardView({ currentUser, db, navigateTo }) {
     );
   };
 
-  return role === 'teacher' ? renderTeacherDashboard() : renderStudentDashboard();
+  return (
+    <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+      <div className="dashboard-welcome" style={{ marginBottom: '36px', textAlign: 'left' }}>
+        <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.6rem', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>
+          Welcome back, {currentUser.name}
+        </h1>
+        <p style={{ fontStyle: 'italic', color: 'var(--text-muted)', fontSize: '1.1rem', fontFamily: 'var(--font-heading)' }}>
+          {role === 'teacher' 
+            ? "Manage class notes, track daily rosters, and grade homework submissions."
+            : "Access uploaded lecture notes, take AI study quizzes, and review your syllabus tasks."}
+        </p>
+      </div>
+      {role === 'teacher' ? renderTeacherDashboard() : renderStudentDashboard()}
+    </div>
+  );
 }

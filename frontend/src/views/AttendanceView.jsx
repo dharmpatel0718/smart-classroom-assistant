@@ -166,7 +166,7 @@ export default function AttendanceView({ currentUser, db, syncCache, showToast }
           <h3 className="card-title">Overall Attendance</h3>
           <div style={{ position: 'relative', width: '150px', height: '150px' }}>
             <svg viewBox="0 0 36 36" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-              <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255, 255, 255, 0.05)" strokeWidth="3" />
+              <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(16, 42, 67, 0.08)" strokeWidth="3" />
               <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={percentage >= 75 ? 'var(--color-success)' : 'var(--color-danger)'} strokeWidth="3" strokeDasharray={`${percentage}, 100`} style={{ transition: 'var(--transition)' }} />
             </svg>
             <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: '1.8rem', fontFamily: 'var(--font-heading)', fontWeight: '800', color: percentage >= 75 ? 'var(--text-main)' : 'var(--color-danger)' }}>

@@ -218,7 +218,7 @@ You MUST respond STRICTLY in JSON format matching this schema:
           <div style={{ maxHeight: '40vh', overflowY: 'auto', paddingRight: '5px', textAlign: 'left' }}>
             {summary.definitions.map((d, idx) => (
               <div key={idx} style={{
-                background: 'rgba(255,255,255,0.02)',
+                background: 'rgba(16, 42, 67, 0.02)',
                 border: '1px solid var(--border-color)',
                 padding: '12px',
                 borderRadius: 'var(--radius-sm)',

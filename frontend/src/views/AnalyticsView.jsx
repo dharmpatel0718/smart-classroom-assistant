@@ -100,19 +100,19 @@ export default function AnalyticsView({ currentUser, db }) {
               <svg width="100%" height="100%" viewBox={`0 0 ${chartWidth} ${chartHeight}`} style={{ fontFamily: 'var(--font-heading)' }}>
                 <defs>
                   <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--color-primary)" />
-                    <stop offset="100%" stopColor="var(--color-secondary)" stopOpacity="0.3" />
+                    <stop offset="0%" stopColor="var(--color-secondary)" />
+                    <stop offset="100%" stopColor="var(--color-secondary)" stopOpacity="0.4" />
                   </linearGradient>
                 </defs>
 
                 {/* Guidelines */}
-                <line x1={paddingLeft} y1={paddingTop} x2={chartWidth - paddingRight} y2={paddingTop} stroke="rgba(255,255,255,0.05)" strokeDasharray="4" />
+                <line x1={paddingLeft} y1={paddingTop} x2={chartWidth - paddingRight} y2={paddingTop} stroke="rgba(16, 42, 67, 0.08)" strokeDasharray="4" />
                 <text x={paddingLeft - 8} y={paddingTop + 4} fill="var(--text-muted)" fontSize="9" textAnchor="end">100%</text>
 
-                <line x1={paddingLeft} y1={maxValHeight/2 + paddingTop} x2={chartWidth - paddingRight} y2={maxValHeight/2 + paddingTop} stroke="rgba(255,255,255,0.05)" strokeDasharray="4" />
+                <line x1={paddingLeft} y1={maxValHeight/2 + paddingTop} x2={chartWidth - paddingRight} y2={maxValHeight/2 + paddingTop} stroke="rgba(16, 42, 67, 0.08)" strokeDasharray="4" />
                 <text x={paddingLeft - 8} y={maxValHeight/2 + paddingTop + 4} fill="var(--text-muted)" fontSize="9" textAnchor="end">50%</text>
 
-                <line x1={paddingLeft} y1={chartHeight - paddingBottom} x2={chartWidth - paddingRight} y2={chartHeight - paddingBottom} stroke="rgba(255,255,255,0.15)" />
+                <line x1={paddingLeft} y1={chartHeight - paddingBottom} x2={chartWidth - paddingRight} y2={chartHeight - paddingBottom} stroke="rgba(16, 42, 67, 0.18)" />
                 <text x={paddingLeft - 8} y={chartHeight - paddingBottom + 4} fill="var(--text-muted)" fontSize="9" textAnchor="end">0%</text>
 
                 {/* Bars */}
@@ -148,7 +148,7 @@ export default function AnalyticsView({ currentUser, db }) {
                       <span>{course.code}</span>
                       <strong>{completionRate}%</strong>
                     </div>
-                    <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.04)', borderRadius: '10px', overflow: 'hidden', marginBottom: '12px' }}>
+                    <div style={{ width: '100%', height: '6px', background: 'rgba(16, 42, 67, 0.06)', borderRadius: '10px', overflow: 'hidden', marginBottom: '12px' }}>
                       <div style={{ width: `${completionRate}%`, height: '100%', background: 'var(--color-success)', borderRadius: '10px' }}></div>
                     </div>
                   </div>
@@ -254,7 +254,7 @@ export default function AnalyticsView({ currentUser, db }) {
                     <span>{course.code} - {course.name}</span>
                     <strong>{gradeAvg > 0 ? `${gradeAvg}%` : "No Grade"}</strong>
                   </div>
-                  <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.04)', borderRadius: '10px', overflow: 'hidden', marginBottom: '16px' }}>
+                  <div style={{ width: '100%', height: '8px', background: 'rgba(16, 42, 67, 0.06)', borderRadius: '10px', overflow: 'hidden', marginBottom: '16px' }}>
                     <div style={{ width: `${gradeAvg}%`, height: '100%', backgroundColor: barColor, borderRadius: '10px', transition: 'var(--transition)' }}></div>
                   </div>
                 </div>

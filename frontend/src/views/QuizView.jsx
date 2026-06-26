@@ -311,7 +311,7 @@ You MUST respond STRICTLY in JSON format matching this schema:
                   <div style={{ fontSize: '0.85rem', marginTop: '4px' }}>
                     <span style={{ display: 'block', marginBottom: '2px' }}>Your Answer: <strong style={{ color: isCorrect ? 'var(--color-success)' : 'var(--color-danger)' }}>{userAns !== null ? q.options[userAns] : 'None'}</strong></span>
                     <span style={{ display: 'block', marginBottom: '6px' }}>Correct Answer: <strong style={{ color: 'var(--color-success)' }}>{q.options[q.correctAnswer]}</strong></span>
-                    <p style={{ background: 'rgba(255,255,255,0.02)', borderLeft: '2px solid var(--color-primary)', padding: '8px', borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)' }}>{q.explanation}</p>
+                    <p style={{ background: 'rgba(16, 42, 67, 0.02)', borderLeft: '2px solid var(--color-primary)', padding: '8px', borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)' }}>{q.explanation}</p>
                   </div>
                 </div>
               );
@@ -333,7 +333,7 @@ You MUST respond STRICTLY in JSON format matching this schema:
           </div>
         </div>
 
-        <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', marginBottom: '24px', overflow: 'hidden' }}>
+        <div style={{ width: '100%', height: '6px', background: 'rgba(16, 42, 67, 0.06)', borderRadius: '10px', marginBottom: '24px', overflow: 'hidden' }}>
           <div style={{ width: `${progress}%`, height: '100%', background: 'var(--color-primary)', transition: 'var(--transition)' }}></div>
         </div>
 

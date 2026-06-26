@@ -5,58 +5,58 @@
 */
 
 /* 1. IMPORT GOOGLE FONTS */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
 /* 2. CSS VARIABLE DEFINITIONS (DESIGN TOKENS) */
 :root {
     /* Fonts */
-    --font-heading: 'Outfit', sans-serif;
-    --font-body: 'Inter', sans-serif;
+    --font-heading: 'Playfair Display', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
 
-    /* Theme Colors (Ocean & Slate Theme) */
-    --bg-main: #f8fafc;                 /* Crisp light slate background */
-    --bg-card: rgba(255, 255, 255, 0.85); /* White glassmorphism card background */
-    --bg-card-hover: rgba(255, 255, 255, 1);
-    --border-color: rgba(15, 23, 42, 0.1); /* Soft slate border */
-    --border-focus: rgba(2, 132, 199, 0.4);
+    /* Theme Colors (Warm Academic Editorial Theme) */
+    --bg-main: #fdfcf7;                 /* Warm linen-white canvas */
+    --bg-card: #ffffff;                 /* Pure ivory card background */
+    --bg-card-hover: #faf9f6;           /* Soft warm gray card hover */
+    --border-color: rgba(16, 42, 67, 0.08); /* Soft minimal blue-gray border */
+    --border-focus: rgba(184, 134, 11, 0.4); /* Soft brass focus */
 
     /* Component Colors */
-    --bg-sidebar: #0f172a;              /* Deep navy sidebar */
-    --bg-header: rgba(248, 250, 252, 0.85); /* Semi-transparent header */
-    --bg-badge: rgba(15, 23, 42, 0.05);
-    --bg-role-switch: rgba(15, 23, 42, 0.08);
-    --bg-tabs: rgba(15, 23, 42, 0.08);
+    --bg-sidebar: #102a43;              /* Rich Royal Oxford Navy */
+    --bg-header: rgba(253, 252, 247, 0.85); /* Semi-transparent warm header */
+    --bg-badge: rgba(184, 134, 11, 0.08); /* Faint brass badge background */
+    --bg-role-switch: rgba(16, 42, 67, 0.05);
+    --bg-tabs: rgba(16, 42, 67, 0.05);
     --bg-input: #ffffff;
-    --bg-btn-secondary: #f1f5f9;
+    --bg-btn-secondary: #faf9f6;
     --bg-btn-secondary-hover: #e2e8f0;
     --bg-btn-secondary-active: #cbd5e1;
-    --bg-item: rgba(15, 23, 42, 0.02);
-    --bg-item-hover: rgba(15, 23, 42, 0.05);
+    --bg-item: rgba(16, 42, 67, 0.02);
+    --bg-item-hover: rgba(16, 42, 67, 0.05);
     --bg-toast: #ffffff;
 
     /* Accent Colors */
-    --color-primary: #0f172a;            /* Deep Navy */
-    --color-primary-glow: rgba(15, 23, 42, 0.08);
-    --color-secondary: #0284c7;          /* Oceanic Blue */
-    --color-secondary-glow: rgba(2, 132, 199, 0.08);
-    --color-success: #10b981;            /* Emerald Green (Present) */
-    --color-success-glow: rgba(16, 185, 129, 0.08);
-    --color-warning: #f59e0b;            /* Amber (Pending) */
-    --color-danger: #ef4444;             /* Red (Absent) */
-    --color-danger-glow: rgba(239, 68, 68, 0.08);
+    --color-primary: #102a43;            /* Deep Oxford Blue */
+    --color-primary-glow: rgba(16, 42, 67, 0.08);
+    --color-secondary: #b8860b;          /* Rich Ochre Gold / Brass */
+    --color-secondary-glow: rgba(184, 134, 11, 0.08);
+    --color-success: #1b4d3e;            /* Deep Ivy green (present) */
+    --color-success-glow: rgba(27, 77, 62, 0.08);
+    --color-warning: #c27d38;            /* Warm amber */
+    --color-danger: #8b0000;             /* Crimson Red */
+    --color-danger-glow: rgba(139, 0, 0, 0.08);
 
     /* Text Colors */
-    --text-main: #0f172a;                /* Very dark slate */
-    --text-muted: #64748b;               /* Muted slate gray */
-    --text-dark: #f8fafc;                /* Light color for dark badges / buttons */
+    --text-main: #102a43;                /* Oxford Blue text */
+    --text-muted: #627d98;               /* Muted blue-gray text */
+    --text-dark: #fdfcf7;                /* Light color for dark badges / buttons */
 
     /* Card Details */
     --card-blur: blur(20px);
-    --card-shadow: 0 10px 30px -5px rgba(88, 28, 135, 0.06), 0 4px 12px -5px rgba(88, 28, 135, 0.03);
-    --radius-lg: 16px;
-    --radius-md: 12px;
-    --radius-sm: 8px;
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --card-shadow: 0 4px 20px -2px rgba(16, 42, 67, 0.04), 0 2px 8px -2px rgba(16, 42, 67, 0.02);
+    --radius-lg: 8px;                    /* More structured corners for book-bound editorial feel */
+    --radius-md: 6px;
+    --radius-sm: 4px;
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* 3. GLOBAL RESET & BASE STYLES */
@@ -161,12 +161,10 @@ body {
 
 .logo-text {
     font-family: var(--font-heading);
-    font-weight: 800;
-    font-size: 1.15rem;
+    font-weight: 700;
+    font-size: 1.25rem;
     letter-spacing: 0.5px;
-    background: linear-gradient(to right, #ffffff, var(--color-secondary));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #ffffff; /* Solid clean white logo text */
 }
 
 .nav-links {
@@ -197,8 +195,8 @@ body {
 }
 
 .nav-item.active a {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
+    color: var(--color-secondary); /* Both icon and text are solid gold for single-color consistency */
+    background: rgba(255, 255, 255, 0.08);
     border-left: 4px solid var(--color-secondary);
 }
 
@@ -231,12 +229,12 @@ body {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    background: var(--color-secondary); /* Solid clean gold background */
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    color: var(--text-main);
+    color: var(--color-primary); /* Navy text for clean, single-color high contrast */
 }
 
 .user-info {
@@ -455,7 +453,7 @@ body {
 
 .btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 4px 12px rgba(16, 42, 67, 0.2);
 }
 
 .btn:disabled {
@@ -507,15 +505,21 @@ body {
 /* 7. DASHBOARD & GLASS CARDS COMMON STYLES */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 24px;
+    grid-template-columns: 1fr;
+    gap: 32px;
     margin-bottom: 32px;
+}
+
+@media (min-width: 992px) {
+    .dashboard-grid {
+        grid-template-columns: 1.8fr 1.2fr; /* Elegant asymmetric editorial layout */
+    }
 }
 
 .glass-card {
     background: var(--bg-card);
     backdrop-filter: var(--card-blur);
-    border: 1px solid var(--border-color);
+    border: 1px solid rgba(184, 134, 11, 0.15); /* Thin elegant gold border */
     border-radius: var(--radius-lg);
     padding: 24px;
     box-shadow: var(--card-shadow);
@@ -525,8 +529,8 @@ body {
 }
 
 .glass-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(217, 119, 6, 0.25);
+    transform: translateY(-2px);
+    border-color: rgba(184, 134, 11, 0.35); /* Warm brass/gold hover highlight */
     background: var(--bg-card-hover);
 }
 
@@ -548,26 +552,28 @@ body {
 .stats-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 24px;
-    margin-bottom: 32px;
+    gap: 32px;
+    margin-bottom: 36px;
 }
 
 .stat-card {
     display: flex;
     align-items: center;
     gap: 20px;
+    border-bottom: 3px solid var(--color-secondary) !important; /* Elegant brass bottom indicator */
+    box-shadow: 0 4px 16px rgba(16, 42, 67, 0.02) !important;
 }
 
 .stat-icon {
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
     border-radius: var(--radius-md);
-    background: var(--color-primary-glow);
+    background: var(--color-secondary-glow);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-primary);
-    font-size: 20px;
+    color: var(--color-secondary);
+    font-size: 18px;
 }
 
 .stat-icon.success {
@@ -580,11 +586,17 @@ body {
     color: var(--color-danger);
 }
 
+.stat-icon.warning {
+    background: rgba(194, 125, 56, 0.08);
+    color: var(--color-warning);
+}
+
 .stat-val {
-    font-size: 1.8rem;
-    font-weight: 800;
+    font-size: 2.1rem;
+    font-weight: 700;
     font-family: var(--font-heading);
     margin-top: 4px;
+    color: var(--text-main);
 }
 
 /* 8. LIST STYLES (REUSABLE) */
@@ -860,7 +872,7 @@ body {
 }
 
 .hero-title-accent {
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    background: linear-gradient(135deg, var(--color-secondary), #d9a74a);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -887,13 +899,15 @@ body {
     padding: 14px 32px !important;
     font-size: 1rem !important;
     gap: 10px;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.3);
+    background: var(--color-primary);
+    color: var(--text-dark) !important;
+    border: 1px solid rgba(184, 134, 11, 0.3) !important;
+    box-shadow: 0 8px 24px rgba(16, 42, 67, 0.15);
 }
 
 .hero-btn-primary:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 32px rgba(79, 70, 229, 0.4) !important;
+    box-shadow: 0 12px 32px rgba(16, 42, 67, 0.25) !important;
 }
 
 .hero-btn-secondary {
@@ -1038,7 +1052,7 @@ body {
 
 /* ── Roles Section ── */
 .landing-roles-section {
-    background: linear-gradient(180deg, var(--bg-main) 0%, #f5f3ff 100%);
+    background: linear-gradient(180deg, var(--bg-main) 0%, #faf9f6 100%);
     max-width: 100%;
     padding: 60px 48px;
 }
@@ -1609,4 +1623,192 @@ body {
     .benefits-split-grid { grid-template-columns: 1fr; }
     .contact-grid { grid-template-columns: 1fr; }
     .contact-form-row { grid-template-columns: 1fr; }
+}
+
+/* ── Animated Study Background (Subtle 3D Monochrome Blur) ── */
+.animated-study-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    perspective: 1200px;
+    transform-style: preserve-3d;
+}
+
+.floating-3d-element {
+    position: absolute;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    animation: float3d 28s infinite ease-in-out;
+    opacity: 0;
+    /* Removed blur filter to show crisp, sharp vector drawings instead of blurred smudges */
+}
+
+.floating-svg {
+    width: 100%;
+    height: 100%;
+    color: rgba(16, 42, 67, 0.08); /* Clean, crisp light Oxford Navy outline */
+    filter: drop-shadow(0 8px 16px rgba(16, 42, 67, 0.02));
+    animation: rotate3d var(--rot-speed) infinite linear;
+}
+
+@keyframes float3d {
+    0% {
+        transform: translateY(0px) translateX(0px) translateZ(0px) scale(var(--el-scale));
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.06;
+    }
+    50% {
+        transform: translateY(-60px) translateX(30px) translateZ(120px) scale(calc(var(--el-scale) * 1.15));
+        opacity: 0.10; /* Perfectly crisp, light outlines */
+    }
+    90% {
+        opacity: 0.06;
+    }
+    100% {
+        transform: translateY(0px) translateX(0px) translateZ(0px) scale(var(--el-scale));
+        opacity: 0;
+    }
+}
+
+@keyframes rotate3d {
+    0% {
+        transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    }
+    100% {
+        transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg);
+    }
+}
+
+/* ── Dark Theme Variables Overlay ── */
+body.dark-theme {
+    --bg-main: #0b0f19;                 /* Deep space obsidian */
+    --bg-card: #111827;                 /* Dark slate gray card */
+    --bg-card-hover: #1f2937;           /* Lighter slate card hover */
+    --border-color: rgba(248, 250, 252, 0.08); /* Faint white borders */
+    --border-focus: rgba(184, 134, 11, 0.6);
+
+    --bg-header: rgba(11, 15, 25, 0.85);
+    --bg-badge: rgba(248, 250, 252, 0.05);
+    --bg-role-switch: rgba(248, 250, 252, 0.08);
+    --bg-tabs: rgba(248, 250, 252, 0.08);
+    --bg-input: #1f2937;
+    --bg-btn-secondary: #1f2937;
+    --bg-btn-secondary-hover: #374151;
+    --bg-btn-secondary-active: #4b5563;
+    --bg-item: rgba(248, 250, 252, 0.02);
+    --bg-item-hover: rgba(248, 250, 252, 0.05);
+    --bg-toast: #111827;
+
+    --color-primary: #fdfcf7;            /* White text contrast */
+    --color-primary-glow: rgba(253, 252, 247, 0.08);
+    --text-main: #f3f4f6;                /* Bright gray body text */
+    --text-muted: #9ca3af;               /* Muted slate gray */
+    --text-dark: #102a43;                /* Oxford Navy text for overlay buttons */
+}
+
+/* ── Interactive Profile Badge ── */
+.user-profile-badge {
+    transition: var(--transition);
+    cursor: pointer;
+}
+.user-profile-badge:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+}
+
+/* ── Profile Modal Grid Layout ── */
+.profile-modal-layout {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    min-height: 400px;
+    text-align: left;
+}
+
+.profile-sidebar-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-right: 1px solid var(--border-color);
+    padding-right: 16px;
+}
+
+.profile-tab-btn {
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.profile-tab-btn:hover {
+    color: var(--text-main);
+    background: var(--bg-item-hover);
+}
+
+.profile-tab-btn.active {
+    color: var(--color-secondary);
+    background: var(--bg-badge);
+    font-weight: 600;
+}
+
+.profile-content-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.profile-section-title {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+}
+
+.settings-preference-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--bg-item);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 10px;
+}
+
+.settings-preference-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.settings-preference-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.settings-preference-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
 }
