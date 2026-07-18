@@ -49,7 +49,7 @@ except Exception as e:
 
 # Default Seed data
 seed_users = [
-    { "_id": ObjectId("60d5f1f77bcf86cd79943011"), "name": "Dr. Sarah Jenkins", "email": "sarah@school.edu", "role": "teacher", "password": "password123" },
+    { "_id": ObjectId("60d5f1f77bcf86cd79943011"), "name": "Dharm Patel", "email": "dharm@gmail.com", "role": "teacher", "password": "password123" },
     { "_id": ObjectId("60d5f1f77bcf86cd79943012"), "name": "Prof. Michael Stone", "email": "michael@school.edu", "role": "teacher", "password": "password123" },
     { "_id": ObjectId("60d5f1f77bcf86cd79943013"), "name": "Maharshi", "email": "maharshi@school.edu", "role": "student", "password": "password123", "rollNo": "CS23-001" },
     { "_id": ObjectId("60d5f1f77bcf86cd79943014"), "name": "Alex Smith", "email": "alex@school.edu", "role": "student", "password": "password123", "rollNo": "CS23-002" },
@@ -78,7 +78,7 @@ seed_notes = [
                 { "term": "Machine Learning", "meaning": "A subset of AI that allows systems to automatically adapt and learn from data." }
             ]
         },
-        "uploadedBy": "Dr. Sarah Jenkins",
+        "uploadedBy": "Dr. Dharm Patel",
         "date": "2026-06-10"
     }
 ]

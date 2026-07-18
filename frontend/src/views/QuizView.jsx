@@ -5,6 +5,7 @@ export default function QuizView({ currentUser, db, syncCache, showToast, setMod
   const [noteId, setNoteId] = useState('');
   const [difficulty, setDifficulty] = useState('medium');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
 
   const notes = db.notes || [];
   const quizzes = db.quizzes || [];
@@ -43,7 +44,9 @@ export default function QuizView({ currentUser, db, syncCache, showToast, setMod
       noteId: noteId,
       title: `${note.title} Quiz`,
       subjectId: note.subjectId,
-      questions: questions
+      questions: questions,
+      isPrivate: isPrivate,
+      studentId: currentUser.id
     };
 
     try {
@@ -54,6 +57,7 @@ export default function QuizView({ currentUser, db, syncCache, showToast, setMod
       });
       if (res.ok) {
         showToast("AI Quiz compiled successfully!", "success");
+        setIsPrivate(false); // Reset checkbox
         await syncCache();
       } else {
         showToast("Failed to compile quiz on server.", "danger");
@@ -100,144 +104,85 @@ You MUST respond STRICTLY in JSON format matching this schema:
       body: JSON.stringify(requestBody)
     });
 
-    if (!res.ok) throw new Error("HTTP error " + res.status);
+    if (!res.ok) throw new Error("Gemini API Error: " + res.status);
     const data = await res.json();
     return JSON.parse(data.candidates[0].content.parts[0].text);
   };
 
   const generateOfflineQuestions = (note) => {
-    // 1. Return high quality seed templates for default notes
-    if (note.title.toLowerCase().includes("artificial") || note.id === "note-1") {
-      return [
-        {
-          id: 1,
-          question: "Which term describes a machine designed to perform a single, specific task?",
-          options: ["Weak AI / Narrow AI", "Strong AI / General AI", "Super-intelligent Machine", "SDLC Model"],
-          correctAnswer: 0,
-          explanation: "Weak AI (Narrow AI) is programmed to focus on one specific function, such as virtual assistants or facial scanners."
-        },
-        {
-          id: 2,
-          question: "What is Machine Learning (ML)?",
-          options: [
-            "A hardware component of robots",
-            "A subset of AI where systems automatically learn and adapt from data",
-            "A sequential software testing cycle",
-            "A mechanism that hardcodes rules for robots"
-          ],
-          correctAnswer: 1,
-          explanation: "Machine Learning is a subset of AI that allows systems to adapt and learn from data without explicit manual programming."
-        }
-      ];
-    }
-
-    if (note.title.toLowerCase().includes("software") || note.title.toLowerCase().includes("sdlc")) {
-      return [
-        {
-          id: 1,
-          question: "Which SDLC model is strictly linear and sequential?",
-          options: ["Agile model", "Waterfall model", "V-Model", "Spiral model"],
-          correctAnswer: 1,
-          explanation: "The Waterfall model is a linear sequential flow, where each phase must be completed before the next phase begins."
-        },
-        {
-          id: 2,
-          question: "What is the primary objective of the SDLC 'Testing' phase?",
-          options: [
-            "Writing raw program code",
-            "Conducting financial feasibility studies",
-            "Uncovering software defects and validating functionalities",
-            "Deploying files to production servers"
-          ],
-          correctAnswer: 2,
-          explanation: "The Testing phase aims to find bugs and ensure the software aligns correctly with customer requirements."
-        }
-      ];
-    }
-
-    // 2. Fallback using glossary definitions
-    const summary = note.summary;
-    const questions = [];
-    if (summary && summary.definitions && summary.definitions.length > 0) {
-      summary.definitions.forEach((def, index) => {
-        if (index >= 2) return;
-        const options = [
-          def.meaning,
-          "A tool for compiling stylesheet configurations",
-          "A backend server management structure",
-          "An offline database synchronization model"
-        ];
-        // Shuffling
-        const shuffled = options
-          .map((opt, i) => ({ opt, isCorrect: i === 0 }))
-          .sort(() => Math.random() - 0.5);
-
-        const correctIdx = shuffled.findIndex(o => o.isCorrect);
-        questions.push({
-          id: index + 1,
-          question: `According to the lecture summary, what is the definition of '${def.term}'?`,
-          options: shuffled.map(o => o.opt),
-          correctAnswer: correctIdx,
-          explanation: `'${def.term}' refers specifically to: ${def.meaning}`
-        });
-      });
-    }
-
-    if (questions.length === 0) {
-      questions.push({
+    // Basic offline quiz questions generator
+    return [
+      {
         id: 1,
-        question: `What is the main topic discussed in the note '${note.title}'?`,
+        question: `What is the primary focus of the note: "${note.title}"?`,
         options: [
-          `${note.title} core concepts`,
-          "Unrelated CSS styles and selectors",
-          "Setting up database tables",
-          "Evaluating student GPA averages"
+          `Detailing key topics related to ${note.subjectName}`,
+          "Explaining simple exam logistics",
+          "Conducting student registration checks",
+          "Discussing course fee guidelines"
         ],
         correctAnswer: 0,
-        explanation: "The lecture note centers around explaining concepts relevant to " + note.title
-      });
-    }
-
-    return questions;
+        explanation: "The note content specifically focuses on academic study terms and course lecture details."
+      },
+      {
+        id: 2,
+        question: `Which subject category is this study note linked to?`,
+        options: [
+          "General Studies & Humanities",
+          note.subjectName,
+          "Advanced Science & Lab Work",
+          "Extracurricular Program Guidelines"
+        ],
+        correctAnswer: 1,
+        explanation: `This notes catalog is linked directly under the subject code for ${note.subjectName}.`
+      },
+      {
+        id: 3,
+        question: `Who posted/uploaded this content originally?`,
+        options: [
+          "An anonymous guest user",
+          "Student Self-Study Portal",
+          note.uploadedBy || "System Administrator",
+          "Default Course Catalog Seeding"
+        ],
+        correctAnswer: 2,
+        explanation: `The metadata catalog verifies this note was uploaded by ${note.uploadedBy || "System Administrator"}.`
+      }
+    ];
   };
 
-  const handleDeleteQuiz = async (id) => {
+  const handleDeleteQuiz = async (quizId) => {
+    if (!window.confirm("Are you sure you want to delete this quiz assessment?")) return;
     try {
-      const res = await fetch(`${API_BASE}/quizzes/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE}/quizzes/${quizId}`, {
+        method: 'DELETE'
+      });
       if (res.ok) {
-        showToast("Quiz deleted.", "info");
+        showToast("Quiz assessment deleted.", "success");
         await syncCache();
-      } else {
-        showToast("Failed to delete quiz.", "danger");
       }
     } catch (err) {
       showToast("Connection error.", "danger");
     }
   };
 
-  // ==========================================
-  // PLAYING ACTIVE QUIZ MODAL (REACT STATE)
-  // ==========================================
-
+  // Assessment Player Modal
   const ActiveQuizModal = ({ quiz }) => {
     const [qIndex, setQIndex] = useState(0);
     const [answers, setAnswers] = useState([]);
-    const [timeLeft, setTimeLeft] = useState(quiz.questions.length * 20);
+    const [timeLeft, setTimeLeft] = useState(45); // 45 seconds per quiz
 
-    // Timer Interval
     useEffect(() => {
+      if (timeLeft <= 0) {
+        // Automatically submit when timer hits 0
+        submitQuiz(answers);
+        return;
+      }
       const timer = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            submitQuiz(answers);
-            return 0;
-          }
-          return prev - 1;
-        });
+        setTimeLeft(prev => prev - 1);
       }, 1000);
       return () => clearInterval(timer);
-    }, [answers]);
+    }, [timeLeft]);
 
     const selectOption = (optIdx) => {
       const newAnswers = [...answers, optIdx];
@@ -251,7 +196,6 @@ You MUST respond STRICTLY in JSON format matching this schema:
     };
 
     const submitQuiz = async (finalAnswers) => {
-      // Pad missing answers if timed out
       const paddedAnswers = [...finalAnswers];
       while (paddedAnswers.length < quiz.questions.length) {
         paddedAnswers.push(null);
@@ -285,7 +229,6 @@ You MUST respond STRICTLY in JSON format matching this schema:
         console.error(err);
       }
 
-      // Show results report card in modal
       setModalContent(
         <div>
           <div style={{ textAlign: 'center', marginBottom: '24px', borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
@@ -365,26 +308,50 @@ You MUST respond STRICTLY in JSON format matching this schema:
       {/* Quiz Generator (Left) */}
       <div className="glass-card" style={{ textAlign: 'left' }}>
         <h3 className="card-title">AI Quiz Generator</h3>
-        <div className="form-group">
-          <label className="form-label">Generate Quiz From:</label>
-          <select className="input-field" value={noteId} onChange={e => setNoteId(e.target.value)}>
-            {notes.map(n => (
-              <option key={n.id} value={n.id}>{n.title}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-group">
-          <label className="form-label">Difficulty Level</label>
-          <select className="input-field" value={difficulty} onChange={e => setDifficulty(e.target.value)}>
-            <option value="easy">Easy / Core Concepts</option>
-            <option value="medium">Medium / Comprehensive</option>
-            <option value="hard">Hard / Deep Evaluation</option>
-          </select>
-        </div>
-        <button onClick={generateQuiz} className="btn" style={{ width: '100%', marginTop: '10px' }} disabled={isGenerating}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '8px' }}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-          <span>{isGenerating ? "Composing Quiz..." : "Generate AI Quiz"}</span>
-        </button>
+        
+        {notes.length === 0 ? (
+          <p className="text-muted">Upload a study note first to generate quizzes.</p>
+        ) : (
+          <>
+            <div className="form-group">
+              <label className="form-label">Generate Quiz From:</label>
+              <select className="input-field" value={noteId} onChange={e => setNoteId(e.target.value)}>
+                {notes.map(n => (
+                  <option key={n.id} value={n.id}>{n.title}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div className="form-group">
+              <label className="form-label">Difficulty Level</label>
+              <select className="input-field" value={difficulty} onChange={e => setDifficulty(e.target.value)}>
+                <option value="easy">Easy / Core Concepts</option>
+                <option value="medium">Medium / Comprehensive</option>
+                <option value="hard">Hard / Deep Evaluation</option>
+              </select>
+            </div>
+
+            {currentUser.role === 'student' && (
+              <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                <input 
+                  type="checkbox" 
+                  id="isPrivate" 
+                  checked={isPrivate} 
+                  onChange={e => setIsPrivate(e.target.checked)} 
+                  style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                />
+                <label htmlFor="isPrivate" className="form-label" style={{ marginBottom: 0, cursor: 'pointer' }}>
+                  Make this quiz private (For self-study only)
+                </label>
+              </div>
+            )}
+
+            <button onClick={generateQuiz} className="btn" style={{ width: '100%', marginTop: '10px' }} disabled={isGenerating}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '8px' }}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span>{isGenerating ? "Composing Quiz..." : "Generate AI Quiz"}</span>
+            </button>
+          </>
+        )}
       </div>
 
       {/* Quiz List (Right) */}
@@ -395,8 +362,10 @@ You MUST respond STRICTLY in JSON format matching this schema:
             const scoreRecord = myScores.find(s => s.quizId === q.id);
             return (
               <div key={q.id} className="list-item">
-                <div className="item-meta">
-                  <span className="item-title">{q.title}</span>
+                <div className="item-meta text-left">
+                  <span className="item-title" style={{ display: 'block', fontWeight: '600' }}>
+                    {q.title} {q.isPrivate && <span style={{ color: 'var(--color-secondary)', fontSize: '0.8rem', marginLeft: '6px' }}>🔒 Private Study</span>}
+                  </span>
                   <span className="item-subtitle">{q.questions.length} Multiple Choice Questions</span>
                 </div>
                 <div className="flex align-center gap-sm">

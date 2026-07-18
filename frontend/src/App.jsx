@@ -12,6 +12,7 @@ import QuizView from './views/QuizView';
 import AnalyticsView from './views/AnalyticsView';
 import SettingsView from './views/SettingsView';
 import LandingPage from './views/LandingPage';
+import ClassroomView from './views/ClassroomView';
 
 function StudyBackground() {
   const icons = [
@@ -604,7 +605,8 @@ export default function App() {
     submissions: [],
     attendance: [],
     quizzes: [],
-    quiz_scores: []
+    quiz_scores: [],
+    groups: []
   });
 
   // Auth Overlay Form States
@@ -645,14 +647,18 @@ export default function App() {
         { name: 'attendance', path: '/attendance' },
         { name: 'quizzes', path: '/quizzes' },
         { name: 'quiz_scores', path: '/quiz-scores' },
-        { name: 'users', path: '/auth/users' } // Students list
+        { name: 'users', path: '/auth/users' }, // Students list
+        { name: 'groups', path: '/groups' }
       ];
 
       const results = await Promise.all(
-        endpoints.map(ep => fetch(`${API_BASE}${ep.path}`).then(res => {
-          if (!res.ok) throw new Error("Fetch failed " + ep.path);
-          return res.json();
-        }))
+        endpoints.map(ep => {
+          const query = currentUser ? `?userId=${currentUser.id}&role=${currentUser.role}` : '';
+          return fetch(`${API_BASE}${ep.path}${query}`).then(res => {
+            if (!res.ok) throw new Error("Fetch failed " + ep.path);
+            return res.json();
+          });
+        })
       );
 
       const newDb = {};
@@ -694,25 +700,21 @@ export default function App() {
         setShowLanding(false);
         
         const view = hash.replace('#', '');
-        const validViews = ['dashboard', 'notes', 'assignments', 'attendance', 'quizzes', 'analytics', 'settings'];
+        const validViews = ['dashboard', 'classrooms', 'notes', 'assignments', 'attendance', 'quizzes', 'analytics', 'settings'];
         if (validViews.includes(view)) {
           setActiveView(view);
           syncCache();
         } else {
-          // If logged in and browsing invalid paths, fall back to dashboard
           window.location.hash = 'dashboard';
         }
       }
     };
 
-    // Run on mount to check initial URL hash
     handleHashChange();
-
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Auth Submission handler
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     if (!authEmail || !authPassword) return;
@@ -814,6 +816,8 @@ export default function App() {
         return <AnalyticsView {...props} />;
       case 'settings':
         return <SettingsView {...props} />;
+      case 'classrooms':
+        return <ClassroomView {...props} />;
       default:
         return <DashboardView {...props} navigateTo={navigateTo} />;
     }
@@ -924,6 +928,12 @@ export default function App() {
                     <span>Dashboard</span>
                   </a>
                 </li>
+                <li className={`nav-item ${activeView === 'classrooms' ? 'active' : ''}`}>
+                  <a href="#" onClick={(e) => { e.preventDefault(); navigateTo('classrooms') }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <span>Classrooms</span>
+                  </a>
+                </li>
                 <li className={`nav-item ${activeView === 'notes' ? 'active' : ''}`}>
                   <a href="#" onClick={(e) => { e.preventDefault(); navigateTo('notes') }}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
@@ -956,8 +966,8 @@ export default function App() {
                 </li>
                 <li className={`nav-item ${activeView === 'settings' ? 'active' : ''}`}>
                   <a href="#" onClick={(e) => { e.preventDefault(); navigateTo('settings') }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    <span>Settings</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <span>Help & AI Setup</span>
                   </a>
                 </li>
               </ul>

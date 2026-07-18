@@ -26,7 +26,7 @@ def serialize_doc(doc):
         elif isinstance(value, dict):
             serialized[key] = serialize_doc(value)
         elif isinstance(value, list):
-            serialized[key] = [serialize_doc(item) if isinstance(item, dict) else item for item in value]
+            serialized[key] = [serialize_doc(item) if isinstance(item, dict) else str(item) if isinstance(item, ObjectId) else item for item in value]
         else:
             serialized[key] = value
     return serialized
@@ -66,6 +66,7 @@ def register():
     email = data.get('email', '').strip().lower()
     password = data.get('password', '')
     role = data.get('role', '')
+    mobile = data.get('mobile', '').strip()
 
     roll_no = f"CS23-{import_random_roll()}" if role == 'student' else ""
 
@@ -79,7 +80,10 @@ def register():
             "email": email,
             "password": password,
             "role": role,
-            "rollNo": roll_no
+            "rollNo": roll_no,
+            "mobile": mobile,
+            "bio": "",
+            "notifications": {"email": True, "sms": False}
         }
         res = db_module.db["users"].insert_one(new_user)
         new_user["_id"] = res.inserted_id
@@ -92,10 +96,13 @@ def register():
         new_user = {
             "id": f"u-{int(datetime.now().timestamp() * 1000)}",
             "name": name,
-            "email": email,
+            "email": email, 
             "password": password,
             "role": role,
-            "rollNo": roll_no
+            "rollNo": roll_no,
+            "mobile": mobile,
+            "bio": "",
+            "notifications": {"email": True, "sms": False}
         }
         db_module.memory_db["users"].append(new_user)
         return jsonify(new_user)
@@ -113,6 +120,60 @@ def get_users():
     else:
         students = [u for u in db_module.memory_db["users"] if u["role"] == "student"]
         return jsonify(students)
+
+
+@app.route('/api/auth/update-profile', methods=['POST'])
+def update_profile():
+    data = request.json
+    user_id = data.get('userId')
+    mobile = data.get('mobile', '').strip()
+    bio = data.get('bio', '').strip()
+    notifications = data.get('notifications', {})
+
+    if db_module.is_db_online:
+        db_module.db["users"].update_one(
+            {"_id": ObjectId(user_id)},
+            {"$set": {"mobile": mobile, "bio": bio, "notifications": notifications}}
+        )
+        user = db_module.db["users"].find_one({"_id": ObjectId(user_id)})
+        if user:
+            return jsonify(serialize_doc(user))
+    else:
+        user = next((u for u in db_module.memory_db["users"] if u["id"] == user_id), None)
+        if user:
+            user["mobile"] = mobile
+            user["bio"] = bio
+            user["notifications"] = notifications
+            return jsonify(user)
+
+    return jsonify({"error": "User not found"}), 404
+
+
+@app.route('/api/auth/change-password', methods=['POST'])
+def change_password():
+    data = request.json
+    user_id = data.get('userId')
+    old_password = data.get('oldPassword')
+    new_password = data.get('newPassword')
+
+    if db_module.is_db_online:
+        user = db_module.db["users"].find_one({"_id": ObjectId(user_id)})
+        if not user or user.get("password") != old_password:
+            return jsonify({"error": "Incorrect old password."}), 400
+        
+        db_module.db["users"].update_one(
+            {"_id": ObjectId(user_id)},
+            {"$set": {"password": new_password}}
+        )
+        user = db_module.db["users"].find_one({"_id": ObjectId(user_id)})
+        return jsonify(serialize_doc(user))
+    else:
+        user = next((u for u in db_module.memory_db["users"] if u["id"] == user_id), None)
+        if not user or user.get("password") != old_password:
+            return jsonify({"error": "Incorrect old password."}), 400
+        
+        user["password"] = new_password
+        return jsonify(user)
 
 
 # ==========================================
@@ -134,11 +195,28 @@ def get_courses():
 
 @app.route('/api/notes', methods=['GET'])
 def get_notes():
+    user_id = request.args.get('userId')
+    role = request.args.get('role')
+
     if db_module.is_db_online:
         notes = list(db_module.db["notes"].find().sort("_id", -1))
-        return jsonify(serialize_list(notes))
+        serialized = serialize_list(notes)
     else:
-        return jsonify(list(reversed(db_module.memory_db["notes"])))
+        serialized = list(reversed(db_module.memory_db["notes"]))
+    
+    # Apply privacy filter: if a note is private, only the uploader can see it.
+    filtered_notes = []
+    for note in serialized:
+        is_private = note.get('isPrivate', False)
+        uploader_id = note.get('uploaderId')
+        # If it is private, only return if the user matches uploader
+        if is_private:
+            if user_id and str(uploader_id) == str(user_id):
+                filtered_notes.append(note)
+        else:
+            filtered_notes.append(note)
+            
+    return jsonify(filtered_notes)
 
 
 @app.route('/api/notes', methods=['POST'])
@@ -150,6 +228,11 @@ def add_note():
     content = data.get('content')
     summary = data.get('summary')
     uploaded_by = data.get('uploadedBy')
+    uploader_id = data.get('uploaderId')
+    user_role = data.get('role', 'student')
+    
+    # Students' notes are private by default
+    is_private = data.get('isPrivate', (user_role == 'student'))
     date_str = datetime.now().strftime("%Y-%m-%d")
 
     new_note = {
@@ -159,6 +242,8 @@ def add_note():
         "content": content,
         "summary": summary,
         "uploadedBy": uploaded_by,
+        "uploaderId": ObjectId(uploader_id) if (db_module.is_db_online and uploader_id) else uploader_id,
+        "isPrivate": is_private,
         "date": date_str
     }
 
@@ -172,11 +257,20 @@ def add_note():
         return jsonify(new_note)
 
 
+@app.route('/api/notes/<note_id>', methods=['DELETE'])
+def delete_note(note_id):
+    if db_module.is_db_online:
+        db_module.db["notes"].delete_one({"_id": ObjectId(note_id)})
+    else:
+        db_module.memory_db["notes"] = [n for n in db_module.memory_db["notes"] if n["id"] != note_id]
+    return jsonify({"success": True})
+
+
 # ==========================================
 # 4. ASSIGNMENT ROUTING
 # ==========================================
 
-@app.route('/api/assignments', methods=['GET'])
+@app.route('/api/assignments', methods=['GET'])     
 def get_assignments():
     if db_module.is_db_online:
         asms = list(db_module.db["assignments"].find().sort("_id", -1))
@@ -220,11 +314,20 @@ def add_assignment():
 
 @app.route('/api/submissions', methods=['GET'])
 def get_submissions():
+    user_id = request.args.get('userId')
+    role = request.args.get('role', 'student')
+
     if db_module.is_db_online:
         subs = list(db_module.db["submissions"].find().sort("_id", -1))
-        return jsonify(serialize_list(subs))
+        serialized = serialize_list(subs)
     else:
-        return jsonify(list(reversed(db_module.memory_db["submissions"])))
+        serialized = list(reversed(db_module.memory_db["submissions"]))
+        
+    if role == 'student' and user_id:
+        # Student: filter to only show their own submissions
+        serialized = [s for s in serialized if str(s.get('studentId')) == str(user_id)]
+        
+    return jsonify(serialized)
 
 
 @app.route('/api/submissions', methods=['POST'])
@@ -329,11 +432,26 @@ def add_attendance():
 
 @app.route('/api/quizzes', methods=['GET'])
 def get_quizzes():
+    user_id = request.args.get('userId')
+
     if db_module.is_db_online:
         quizzes = list(db_module.db["quizzes"].find().sort("_id", -1))
-        return jsonify(serialize_list(quizzes))
+        serialized = serialize_list(quizzes)
     else:
-        return jsonify(list(reversed(db_module.memory_db["quizzes"])))
+        serialized = list(reversed(db_module.memory_db["quizzes"]))
+
+    # Apply privacy filter: if isPrivate is true, only return if the studentId matches the userId.
+    filtered_quizzes = []
+    for quiz in serialized:
+        is_private = quiz.get('isPrivate', False)
+        student_id = quiz.get('studentId')
+        if is_private:
+            if user_id and str(student_id) == str(user_id):
+                filtered_quizzes.append(quiz)
+        else:
+            filtered_quizzes.append(quiz)
+
+    return jsonify(filtered_quizzes)
 
 
 @app.route('/api/quizzes', methods=['POST'])
@@ -343,12 +461,16 @@ def add_quiz():
     title = data.get('title')
     subject_id = data.get('subjectId')
     questions = data.get('questions')
+    is_private = data.get('isPrivate', False)
+    student_id = data.get('studentId')
 
     new_quiz = {
-        "noteId": ObjectId(note_id) if db_module.is_db_online else note_id,
+        "noteId": ObjectId(note_id) if (db_module.is_db_online and note_id) else note_id,
         "title": title,
-        "subjectId": ObjectId(subject_id) if db_module.is_db_online else subject_id,
-        "questions": questions
+        "subjectId": ObjectId(subject_id) if (db_module.is_db_online and subject_id) else subject_id,
+        "questions": questions,
+        "isPrivate": is_private,
+        "studentId": ObjectId(student_id) if (db_module.is_db_online and student_id) else student_id
     }
 
     if db_module.is_db_online:
@@ -408,6 +530,131 @@ def add_quiz_score():
     else:
         db_module.memory_db["quiz_scores"].append(new_score)
         return jsonify(new_score)
+
+
+# ==========================================
+# 9. CLASSROOM GROUPS & BOARD WORK ROUTING
+# ==========================================
+
+@app.route('/api/groups', methods=['GET'])
+def get_groups():
+    user_id = request.args.get('userId')
+    if not user_id:
+        return jsonify([])
+
+    if db_module.is_db_online:
+        # User is teacher or student in studentIds
+        user_oid = ObjectId(user_id)
+        groups = list(db_module.db["groups"].find({
+            "$or": [
+                {"teacherId": user_oid},
+                {"studentIds": user_oid}
+            ]
+        }))
+        return jsonify(serialize_list(groups))
+    else:
+        # Fallback
+        groups = [
+            g for g in db_module.memory_db["groups"]
+            if g["teacherId"] == user_id or user_id in g.get("studentIds", [])
+        ]
+        return jsonify(groups)
+
+
+@app.route('/api/groups', methods=['POST'])
+def create_group():
+    data = request.json
+    name = data.get('name')
+    teacher_id = data.get('teacherId')
+    
+    # Generate 6-char random code
+    import random, string
+    code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+
+    new_group = {
+        "name": name,
+        "code": code,
+        "teacherId": ObjectId(teacher_id) if db_module.is_db_online else teacher_id,
+        "studentIds": []
+    }
+
+    if db_module.is_db_online:
+        res = db_module.db["groups"].insert_one(new_group)
+        new_group["_id"] = res.inserted_id
+        return jsonify(serialize_doc(new_group))
+    else:
+        new_group["id"] = f"group-{int(datetime.now().timestamp() * 1000)}"
+        db_module.memory_db["groups"].append(new_group)
+        return jsonify(new_group)
+
+
+@app.route('/api/groups/join', methods=['POST'])
+def join_group():
+    data = request.json
+    code = data.get('code', '').strip().upper()
+    student_id = data.get('studentId')
+
+    if db_module.is_db_online:
+        group = db_module.db["groups"].find_one({"code": code})
+        if not group:
+            return jsonify({"error": "Class code not found."}), 404
+        
+        student_oid = ObjectId(student_id)
+        if student_oid in group.get("studentIds", []):
+            return jsonify(serialize_doc(group)) # Already joined
+            
+        db_module.db["groups"].update_one(
+            {"_id": group["_id"]},
+            {"$addToSet": {"studentIds": student_oid}}
+        )
+        updated = db_module.db["groups"].find_one({"_id": group["_id"]})
+        return jsonify(serialize_doc(updated))
+    else:
+        # Fallback
+        group = next((g for g in db_module.memory_db["groups"] if g["code"] == code), None)
+        if not group:
+            return jsonify({"error": "Class code not found."}), 404
+        
+        if student_id not in group["studentIds"]:
+            group["studentIds"].append(student_id)
+        return jsonify(group)
+
+
+@app.route('/api/boardwork', methods=['POST'])
+def add_boardwork():
+    data = request.json
+    title = data.get('title')
+    file_url = data.get('fileUrl')
+    group_id = data.get('groupId')
+    uploaded_by = data.get('uploadedBy')
+    date_str = datetime.now().strftime("%Y-%m-%d")
+
+    new_bw = {
+        "title": title,
+        "fileUrl": file_url,
+        "groupId": ObjectId(group_id) if db_module.is_db_online else group_id,
+        "uploadedBy": uploaded_by,
+        "uploadedAt": date_str
+    }
+
+    if db_module.is_db_online:
+        res = db_module.db["board_work"].insert_one(new_bw)
+        new_bw["_id"] = res.inserted_id
+        return jsonify(serialize_doc(new_bw))
+    else:
+        new_bw["id"] = f"bw-{int(datetime.now().timestamp() * 1000)}"
+        db_module.memory_db["board_work"].append(new_bw)
+        return jsonify(new_bw)
+
+
+@app.route('/api/boardwork/<group_id>', methods=['GET'])
+def get_boardwork(group_id):
+    if db_module.is_db_online:
+        bws = list(db_module.db["board_work"].find({"groupId": ObjectId(group_id)}))
+        return jsonify(serialize_list(bws))
+    else:
+        bws = [b for b in db_module.memory_db["board_work"] if str(b["groupId"]) == str(group_id)]
+        return jsonify(bws)
 
 
 if __name__ == '__main__':

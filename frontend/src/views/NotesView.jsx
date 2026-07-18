@@ -32,7 +32,6 @@ export default function NotesView({ currentUser, db, syncCache, showToast, setMo
 
   // Client-Side AI Summarizer Engine (offline template parser / online Gemini)
   const generateSummary = async (text) => {
-    // Check if Gemini API key exists
     const settings = JSON.parse(localStorage.getItem('sca_settings')) || { geminiKey: "" };
     const key = settings.geminiKey;
 
@@ -75,7 +74,6 @@ You MUST respond STRICTLY in JSON format matching this schema:
     const definitions = [];
     const sentences = text.split(/[.!?\n]/).map(s => s.trim()).filter(s => s.length > 10);
 
-    // Regex match dictionary definitions: "term is/means/refers to meaning"
     const defRegex = /\b([A-Za-z\s]{3,25})\b\s+(refers to|means|is defined as|is an?)\s+([^.]{10,120})/i;
     sentences.forEach(s => {
       const match = s.match(defRegex);
@@ -95,7 +93,6 @@ You MUST respond STRICTLY in JSON format matching this schema:
       definitions.push({ term: "Key Concepts", meaning: "Read the full notes body to check term meanings." });
     }
 
-    // Keyword indicators for bullet points
     const indicators = ["important", "key", "main", "core", "result", "benefit", "focuses on", "essential"];
     sentences.forEach(s => {
       const lower = s.toLowerCase();
@@ -137,7 +134,9 @@ You MUST respond STRICTLY in JSON format matching this schema:
       subjectName: course ? course.name : "General",
       content: noteContent,
       summary: summary,
-      uploadedBy: currentUser.name
+      uploadedBy: currentUser.name,
+      uploaderId: currentUser.id,
+      role: currentUser.role
     };
 
     try {
@@ -162,6 +161,23 @@ You MUST respond STRICTLY in JSON format matching this schema:
     }
   };
 
+  const handleDeleteNote = async (noteId) => {
+    if (!window.confirm("Are you sure you want to delete this study note?")) return;
+    try {
+      const res = await fetch(`${API_BASE}/notes/${noteId}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) {
+        showToast("Note deleted successfully.", "success");
+        await syncCache();
+      } else {
+        showToast("Failed to delete note.", "danger");
+      }
+    } catch (err) {
+      showToast("Connection error.", "danger");
+    }
+  };
+
   // Open Full Note Modal
   const openReadModal = (note) => {
     setModalContent(
@@ -173,13 +189,15 @@ You MUST respond STRICTLY in JSON format matching this schema:
         <div style={{
           whiteSpace: 'pre-wrap',
           lineHeight: '1.6',
-          fontSize: '0.95rem',
-          maxHeight: '50vh',
+          fontSize: '1rem',
+          maxHeight: '55vh',
           overflowY: 'auto',
-          padding: '16px',
-          background: 'rgba(0,0,0,0.15)',
+          padding: '20px',
+          background: '#ffffff',
           borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--border-color)'
+          border: '1px solid var(--border-color)',
+          textAlign: 'left',
+          color: 'var(--text-main)'
         }}>
           {note.content}
         </div>
@@ -187,50 +205,52 @@ You MUST respond STRICTLY in JSON format matching this schema:
     );
   };
 
-  // Modal tab manager for React AI summary popup
+  // Simplified and Large-Text AI summary modal popup
   const SummaryModalContent = ({ note }) => {
-    const [tab, setTab] = useState('takeaways');
     const summary = note.summary || { takeaways: [], definitions: [] };
 
     return (
-      <div>
-        <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '4px' }}>AI Analysis Summary</h2>
-        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '24px' }}>Source: {note.title}</p>
+      <div style={{ textAlign: 'left', padding: '10px' }}>
+        <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '4px', color: 'var(--color-primary)' }}>AI Study Summary</h2>
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '24px' }}>Source: {note.title}</p>
         
-        <div className="auth-tabs" style={{ marginBottom: '20px' }}>
-          <div className={`auth-tab ${tab === 'takeaways' ? 'active' : ''}`} onClick={() => setTab('takeaways')}>Core Takeaways</div>
-          <div className={`auth-tab ${tab === 'glossary' ? 'active' : ''}`} onClick={() => setTab('glossary')}>Subject Glossary</div>
+        {/* Core Takeaways Section */}
+        <div style={{ marginBottom: '32px' }}>
+          <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', marginBottom: '14px', borderBottom: '1px solid var(--border-color)', paddingBottom: '6px' }}>
+            💡 Core Takeaways
+          </h3>
+          <ul style={{ padding: 0, margin: 0, fontSize: '1.05rem', lineHeight: '1.7' }}>
+            {summary.takeaways.map((t, idx) => (
+              <li key={idx} style={{ marginBottom: '12px', position: 'relative', paddingLeft: '24px', listStyle: 'none' }}>
+                <span style={{ position: 'absolute', left: 0, color: 'var(--color-secondary)', fontWeight: 'bold' }}>✦</span>
+                {t}
+              </li>
+            ))}
+            {summary.takeaways.length === 0 && <li>No takeaways generated.</li>}
+          </ul>
         </div>
 
-        {tab === 'takeaways' ? (
-          <div>
-            <ul style={{ padding: 0, margin: 0, fontSize: '0.95rem', lineHeight: '1.6', textAlign: 'left' }}>
-              {summary.takeaways.map((t, idx) => (
-                <li key={idx} style={{ marginBottom: '12px', position: 'relative', paddingLeft: '20px', listStyle: 'none' }}>
-                  <span style={{ position: 'absolute', left: 0, color: 'var(--color-success)' }}>✦</span>
-                  {t}
-                </li>
-              ))}
-              {summary.takeaways.length === 0 && <li>No takeaways generated.</li>}
-            </ul>
-          </div>
-        ) : (
-          <div style={{ maxHeight: '40vh', overflowY: 'auto', paddingRight: '5px', textAlign: 'left' }}>
+        {/* Glossary Terms Section */}
+        <div>
+          <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', marginBottom: '14px', borderBottom: '1px solid var(--border-color)', paddingBottom: '6px' }}>
+            📖 Key Glossary Terms
+          </h3>
+          <div style={{ maxHeight: '35vh', overflowY: 'auto', paddingRight: '5px' }}>
             {summary.definitions.map((d, idx) => (
               <div key={idx} style={{
-                background: 'rgba(16, 42, 67, 0.02)',
-                border: '1px solid var(--border-color)',
-                padding: '12px',
+                background: 'rgba(88, 28, 135, 0.02)',
+                borderLeft: '4px solid var(--color-primary)',
+                padding: '12px 16px',
                 borderRadius: 'var(--radius-sm)',
-                marginBottom: '10px'
+                marginBottom: '12px'
               }}>
-                <strong style={{ color: 'var(--color-primary)', display: 'block', marginBottom: '4px' }}>{d.term}</strong>
-                <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{d.meaning}</span>
+                <strong style={{ color: 'var(--color-primary)', fontSize: '1.05rem', display: 'block', marginBottom: '4px' }}>{d.term}</strong>
+                <span style={{ fontSize: '0.95rem', color: 'var(--text-muted)' }}>{d.meaning}</span>
               </div>
             ))}
             {summary.definitions.length === 0 && <p className="text-muted">No terms extracted.</p>}
           </div>
-        )}
+        </div>
       </div>
     );
   };
@@ -242,37 +262,42 @@ You MUST respond STRICTLY in JSON format matching this schema:
   return (
     <div className="dashboard-grid" style={{ gridTemplateColumns: '1fr 2fr' }}>
       {/* Upload Form */}
-      <div className="glass-card">
+      <div className="glass-card" style={{ textAlign: 'left' }}>
         <h3 className="card-title">Upload Lecture Notes</h3>
-        <form onSubmit={handleSubmitNote}>
-          <div className="form-group">
-            <label className="form-label">Note Title</label>
-            <input type="text" className="input-field" placeholder="e.g. Intro to Neural Networks" required value={noteTitle} onChange={e => setNoteTitle(e.target.value)} />
-          </div>
+        
+        {courses.length === 0 ? (
+          <p className="text-muted">No courses available. Ask your teacher to assign you to a course.</p>
+        ) : (
+          <form onSubmit={handleSubmitNote}>
+            <div className="form-group">
+              <label className="form-label">Note Title</label>
+              <input type="text" className="input-field" placeholder="e.g. Intro to Neural Networks" required value={noteTitle} onChange={e => setNoteTitle(e.target.value)} />
+            </div>
 
-          <div className="form-group">
-            <label className="form-label">Course / Subject</label>
-            <select className="input-field" value={subjectId} onChange={e => setSubjectId(e.target.value)} required>
-              {courses.map(c => (
-                <option key={c.id} value={c.id}>{c.code} - {c.name}</option>
-              ))}
-            </select>
-          </div>
+            <div className="form-group">
+              <label className="form-label">Course / Subject</label>
+              <select className="input-field" value={subjectId} onChange={e => setSubjectId(e.target.value)} required>
+                {courses.map(c => (
+                  <option key={c.id} value={c.id}>{c.code} - {c.name}</option>
+                ))}
+              </select>
+            </div>
 
-          <div className="form-group">
-            <label className="form-label">Note Contents (Paste or Type)</label>
-            <textarea className="input-field" rows="10" placeholder="Type lecture text here to summarize..." required value={noteContent} onChange={e => setNoteContent(e.target.value)}></textarea>
-          </div>
+            <div className="form-group">
+              <label className="form-label">Note Contents (Paste or Type)</label>
+              <textarea className="input-field" rows="10" placeholder="Type lecture text here to summarize..." required value={noteContent} onChange={e => setNoteContent(e.target.value)}></textarea>
+            </div>
 
-          <div className="form-group">
-            <label className="form-label">Or Upload File (.txt, .md)</label>
-            <input type="file" className="input-field" accept=".txt,.md" onChange={handleFileChange} />
-          </div>
+            <div className="form-group">
+              <label className="form-label">Or Upload File (.txt, .md)</label>
+              <input type="file" className="input-field" accept=".txt,.md" onChange={handleFileChange} />
+            </div>
 
-          <button type="submit" className="btn" style={{ width: '100%' }} disabled={isAnalyzing}>
-            <span>{isAnalyzing ? "Analyzing Notes..." : "Upload & Analyze"}</span>
-          </button>
-        </form>
+            <button type="submit" className="btn" style={{ width: '100%' }} disabled={isAnalyzing}>
+              <span>{isAnalyzing ? "Analyzing Notes..." : "Upload & Analyze"}</span>
+            </button>
+          </form>
+        )}
       </div>
 
       {/* Archive Vault */}
@@ -281,14 +306,19 @@ You MUST respond STRICTLY in JSON format matching this schema:
         <div className="item-list">
           {notes.map(note => (
             <div key={note.id} className="list-item">
-              <div className="item-meta">
-                <span className="item-title">{note.title}</span>
+              <div className="item-meta text-left">
+                <span className="item-title" style={{ display: 'block', fontWeight: '600' }}>
+                  {note.title} {note.isPrivate && <span style={{ color: 'var(--color-secondary)', fontSize: '0.8rem', marginLeft: '6px' }}>🔒 Private Note</span>}
+                </span>
                 <span className="item-subtitle">{note.subjectName} • Uploaded by {note.uploadedBy} on {note.date}</span>
               </div>
               <div className="flex gap-sm">
                 <button className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={() => openReadModal(note)}>Read Full</button>
                 <button className="btn" style={{ padding: '6px 12px', fontSize: '0.8rem', background: 'var(--color-secondary)' }} onClick={() => openSummaryModal(note)}>
                   ✨ AI Summary
+                </button>
+                <button className="btn btn-danger" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={() => handleDeleteNote(note.id)}>
+                  Delete
                 </button>
               </div>
             </div>
