@@ -67,6 +67,7 @@ def register():
     password = data.get('password', '')
     role = data.get('role', '')
     mobile = data.get('mobile', '').strip()
+    profile_pic = data.get('profilePic', '')
 
     roll_no = f"CS23-{import_random_roll()}" if role == 'student' else ""
 
@@ -83,7 +84,8 @@ def register():
             "rollNo": roll_no,
             "mobile": mobile,
             "bio": "",
-            "notifications": {"email": True, "sms": False}
+            "notifications": {"email": True, "sms": False},
+            "profilePic": profile_pic
         }
         res = db_module.db["users"].insert_one(new_user)
         new_user["_id"] = res.inserted_id
@@ -102,7 +104,8 @@ def register():
             "rollNo": roll_no,
             "mobile": mobile,
             "bio": "",
-            "notifications": {"email": True, "sms": False}
+            "notifications": {"email": True, "sms": False},
+            "profilePic": profile_pic
         }
         db_module.memory_db["users"].append(new_user)
         return jsonify(new_user)
@@ -129,11 +132,15 @@ def update_profile():
     mobile = data.get('mobile', '').strip()
     bio = data.get('bio', '').strip()
     notifications = data.get('notifications', {})
+    profile_pic = data.get('profilePic')
 
     if db_module.is_db_online:
+        update_fields = {"mobile": mobile, "bio": bio, "notifications": notifications}
+        if profile_pic is not None:
+            update_fields["profilePic"] = profile_pic
         db_module.db["users"].update_one(
             {"_id": ObjectId(user_id)},
-            {"$set": {"mobile": mobile, "bio": bio, "notifications": notifications}}
+            {"$set": update_fields}
         )
         user = db_module.db["users"].find_one({"_id": ObjectId(user_id)})
         if user:
@@ -144,6 +151,8 @@ def update_profile():
             user["mobile"] = mobile
             user["bio"] = bio
             user["notifications"] = notifications
+            if profile_pic is not None:
+                user["profilePic"] = profile_pic
             return jsonify(user)
 
     return jsonify({"error": "User not found"}), 404
@@ -176,17 +185,7 @@ def change_password():
         return jsonify(user)
 
 
-# ==========================================
-# 2. COURSE ROUTING
-# ==========================================
 
-@app.route('/api/courses', methods=['GET'])
-def get_courses():
-    if db_module.is_db_online:
-        courses = list(db_module.db["courses"].find())
-        return jsonify(serialize_list(courses))
-    else:
-        return jsonify(db_module.memory_db["courses"])
 
 
 # ==========================================

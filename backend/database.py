@@ -49,13 +49,14 @@ except Exception as e:
 
 # Default Seed data
 seed_users = [
-    { "_id": ObjectId("60d5f1f77bcf86cd79943011"), "name": "Dharm Patel", "email": "dharm@gmail.com", "role": "teacher", "password": "password123" },
-    { "_id": ObjectId("60d5f1f77bcf86cd79943012"), "name": "Prof. Michael Stone", "email": "michael@school.edu", "role": "teacher", "password": "password123" },
-    { "_id": ObjectId("60d5f1f77bcf86cd79943013"), "name": "Maharshi", "email": "maharshi@school.edu", "role": "student", "password": "password123", "rollNo": "CS23-001" },
-    { "_id": ObjectId("60d5f1f77bcf86cd79943014"), "name": "Alex Smith", "email": "alex@school.edu", "role": "student", "password": "password123", "rollNo": "CS23-002" },
-    { "_id": ObjectId("60d5f1f77bcf86cd79943015"), "name": "Emma Watson", "email": "emma@school.edu", "role": "student", "password": "password123", "rollNo": "CS23-003" },
-    { "_id": ObjectId("60d5f1f77bcf86cd79943016"), "name": "Sophia Patel", "email": "sophia@school.edu", "role": "student", "password": "password123", "rollNo": "CS23-045" },
-    { "_id": ObjectId("60d5f1f77bcf86cd79943017"), "name": "Ryan Reynolds", "email": "ryan@school.edu", "role": "student", "password": "password123", "rollNo": "CS23-056" }
+    # Teachers
+    { "_id": ObjectId("60d5f1f77bcf86cd79943011"), "name": "Prof. Jagruti Patel", "email": "jagruti@gmail.com", "role": "teacher", "password": "Jagruti@123" },
+    { "_id": ObjectId("60d5f1f77bcf86cd79943012"), "name": "Prof. Rashmika Patel", "email": "rashmika@gmail.com", "role": "teacher", "password": "Rashmika@123" },
+    # Students (Team Mates)
+    { "_id": ObjectId("60d5f1f77bcf86cd79943014"), "name": "Dharm Patel", "email": "dharm@gmail.com", "role": "student", "password": "Dharm@123", "rollNo": "CS23-002" },
+    { "_id": ObjectId("60d5f1f77bcf86cd79943015"), "name": "Jeel Patel", "email": "jeel@gmail.com", "role": "student", "password": "Jeel@123", "rollNo": "CS23-003" },
+    { "_id": ObjectId("60d5f1f77bcf86cd79943016"), "name": "Dhairya Patel", "email": "dhairya@gmail.com", "role": "student", "password": "Dhairya@123", "rollNo": "CS23-045" },
+    { "_id": ObjectId("60d5f1f77bcf86cd79943017"), "name": "Devansh Patel", "email": "devansh@gmail.com", "role": "student", "password": "Devansh@123", "rollNo": "CS23-056" }
 ]
 
 seed_courses = [
