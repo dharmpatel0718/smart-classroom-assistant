@@ -3,28 +3,19 @@ import { API_BASE } from '../App';
 
 export default function AttendanceView({ currentUser, db, syncCache, showToast }) {
   const role = currentUser.role;
-  const courses = db.courses || [];
   const students = db.users || []; // Seeded student list from auth/users
   const attendanceRecords = db.attendance || [];
 
   // Teacher Form State
-  const [courseId, setCourseId] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [rollCall, setRollCall] = useState({}); // studentId: present (bool)
 
-  // Initialize course dropdown selection
+  // Load roll call checklist whenever date changes
   useEffect(() => {
-    if (courses.length > 0 && !courseId) {
-      setCourseId(courses[0].id);
-    }
-  }, [courses]);
+    if (!date || students.length === 0) return;
 
-  // Load roll call checklist whenever date/course changes
-  useEffect(() => {
-    if (!courseId || !date || students.length === 0) return;
-
-    // Check if attendance record exists
-    const record = attendanceRecords.find(r => r.date === date && r.courseId === courseId);
+    // Check if attendance record exists for this date
+    const record = attendanceRecords.find(r => r.date === date);
     
     const initialRoll = {};
     students.forEach(s => {
@@ -35,7 +26,7 @@ export default function AttendanceView({ currentUser, db, syncCache, showToast }
       }
     });
     setRollCall(initialRoll);
-  }, [courseId, date, students, attendanceRecords]);
+  }, [date, students, attendanceRecords]);
 
   // Toggle student presence checked state
   const handleToggle = (studentId) => {
@@ -46,11 +37,10 @@ export default function AttendanceView({ currentUser, db, syncCache, showToast }
   };
 
   const handleSaveAttendance = async () => {
-    if (!courseId || !date) return;
+    if (!date) return;
 
     const payload = {
       date,
-      courseId,
       students: rollCall
     };
 
@@ -80,19 +70,9 @@ export default function AttendanceView({ currentUser, db, syncCache, showToast }
       <>
         <div className="glass-card" style={{ marginBottom: '24px', textAlign: 'left' }}>
           <h3 className="card-title">Attendance Roll Call</h3>
-          <div className="dashboard-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: 0 }}>
-            <div className="form-group">
-              <label className="form-label">Select Course</label>
-              <select className="input-field" value={courseId} onChange={e => setCourseId(e.target.value)}>
-                {courses.map(c => (
-                  <option key={c.id} value={c.id}>{c.code} - {c.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-group">
-              <label className="form-label">Select Date</label>
-              <input type="date" className="input-field" value={date} onChange={e => setDate(e.target.value)} />
-            </div>
+          <div className="form-group" style={{ maxWidth: '300px' }}>
+            <label className="form-label">Select Date</label>
+            <input type="date" className="input-field" value={date} onChange={e => setDate(e.target.value)} />
           </div>
         </div>
 
@@ -117,7 +97,7 @@ export default function AttendanceView({ currentUser, db, syncCache, showToast }
                   <td style={{ padding: '14px 8px', textAlign: 'center' }}>
                     <label style={{ position: 'relative', display: 'inline-block', width: '44px', height: '24px' }}>
                       <input type="checkbox" checked={!!rollCall[s.id]} onChange={() => handleToggle(s.id)} style={{ opacity: 0, width: 0, height: 0 }} className="att-checkbox-input" />
-                      <span className="att-slider" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'var(--color-danger)', transition: '.3s', borderRadius: '24px' }}></span>
+                      <span className="att-slider" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: rollCall[s.id] ? 'var(--color-secondary)' : 'var(--color-danger)', transition: '.3s', borderRadius: '24px' }}></span>
                     </label>
                   </td>
                 </tr>
@@ -146,12 +126,9 @@ export default function AttendanceView({ currentUser, db, syncCache, showToast }
         const isPresent = r.students[currentUser.id];
         if (isPresent) presentClasses++;
 
-        const course = courses.find(c => c.id === r.courseId);
         historyLogs.push({
-          id: r.id || `${r.date}-${r.courseId}`,
+          id: r.id || `${r.date}`,
           date: r.date,
-          courseName: course ? course.name : "General Class",
-          courseCode: course ? course.code : "GEN",
           status: isPresent
         });
       }
@@ -183,8 +160,8 @@ export default function AttendanceView({ currentUser, db, syncCache, showToast }
             {historyLogs.map(log => (
               <div key={log.id} className="list-item">
                 <div className="item-meta">
-                  <span className="item-title">{log.courseCode} - {log.courseName}</span>
-                  <span className="item-subtitle">Class Date: {log.date}</span>
+                  <span className="item-title">Daily Roster Check</span>
+                  <span className="item-subtitle">Date: {log.date}</span>
                 </div>
                 <div>
                   {log.status ? (

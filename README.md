@@ -60,13 +60,15 @@ To run this full-stack project locally on your laptop, you will need to install 
 You can log in immediately using these pre-seeded credentials:
 
 *   **Teacher Portal**: 
-    *   **Email**: `sarah@school.edu`
-    *   **Password**: `password123`
-*   **Student Portal**: 
-    *   **Email**: `maharshi@school.edu`
-    *   **Password**: `password123`
+    *   **Email**: `jagruti@gmail.com` | **Password**: `Jagruti@123`
+    *   **Email**: `rashmika@gmail.com` | **Password**: `Rashmika@123`
+*   **Student Portal (Team Mates)**: 
+    *   **Email**: `dharm@gmail.com` | **Password**: `Dharm@123`
+    *   **Email**: `jeel@gmail.com` | **Password**: `Jeel@123`
+    *   **Email**: `dhairya@gmail.com` | **Password**: `Dhairya@123`
+    *   **Email**: `devansh@gmail.com` | **Password**: `Devansh@123`
 
-*Hint: Once logged in, use the **Student | Teacher** buttons in the header to instantly hot-swap user roles for easy testing.*
+*Hint: Once logged in, you can update your status bio, mobile number, or set your own custom profile picture (upload, webcam snap, or pick from 10 default avatars) inside settings.*
 
 ---
 

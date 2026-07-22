@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 // API Server Base Address
 export const API_BASE = 'http://127.0.0.1:5000/api';
@@ -13,6 +13,192 @@ import AnalyticsView from './views/AnalyticsView';
 import SettingsView from './views/SettingsView';
 import LandingPage from './views/LandingPage';
 import ClassroomView from './views/ClassroomView';
+
+const DEFAULT_AVATARS = [
+  { id: 'av1', emoji: '👦', bg: '#e0f2fe', label: 'Male Student' },
+  { id: 'av2', emoji: '👧', bg: '#fce7f3', label: 'Female Student' },
+  { id: 'av3', emoji: '👨‍🏫', bg: '#fef3c7', label: 'Male Teacher' },
+  { id: 'av4', emoji: '👩‍🏫', bg: '#dcfce7', label: 'Female Teacher' },
+  { id: 'av5', emoji: '🎓', bg: '#f3e8ff', label: 'Graduate' },
+  { id: 'av6', emoji: '🧠', bg: '#e0e7ff', label: 'Brain' },
+  { id: 'av7', emoji: '🤖', bg: '#ffe4e6', label: 'AI Robot' },
+  { id: 'av8', emoji: '🚀', bg: '#ecfdf5', label: 'Explorer' },
+  { id: 'av9', emoji: '💻', bg: '#f0fdf4', label: 'Developer' },
+  { id: 'av10', emoji: '🎨', bg: '#fff7ed', label: 'Creative' }
+];
+
+const makeAvatarDataUrl = (emoji, bgColor) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+    <rect width="100" height="100" fill="${encodeURIComponent(bgColor)}" rx="50"/>
+    <text x="50" y="65" font-family="system-ui, sans-serif" font-size="52" text-anchor="middle">${emoji}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${svg}`;
+};
+
+function renderUserAvatar(user, sizeClass = '') {
+  if (user && user.profilePic) {
+    return <img src={user.profilePic} alt={user.name} className={`avatar ${sizeClass}`} style={{ objectFit: 'cover' }} />;
+  }
+  return (
+    <div className={`avatar ${sizeClass}`}>
+      {user && user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+    </div>
+  );
+}
+
+function ProfilePictureSelector({ value, onChange }) {
+  const [method, setMethod] = useState('avatar'); // 'avatar' | 'upload' | 'camera'
+  const [cameraActive, setCameraActive] = useState(false);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+
+  // Stop camera stream on unmount
+  useEffect(() => {
+    return () => {
+      stopCamera();
+    };
+  }, []);
+
+  const startCamera = async () => {
+    try {
+      setCameraActive(true);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 300, height: 300, facingMode: 'user' }
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play();
+      }
+    } catch (err) {
+      console.error("Camera access failed:", err);
+      alert("Could not access camera. Please check permissions.");
+      setCameraActive(false);
+    }
+  };
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+    setCameraActive(false);
+  };
+
+  const capturePhoto = () => {
+    if (videoRef.current) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 300;
+      canvas.height = 300;
+      const ctx = canvas.getContext('2d');
+      // Mirror the captured image
+      ctx.translate(300, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoRef.current, 0, 0, 300, 300);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      onChange(dataUrl);
+      stopCamera();
+    }
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        onChange(event.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  return (
+    <div className="profile-pic-setup">
+      <div className="profile-pic-preview-area">
+        {value ? (
+          <img src={value} alt="Profile Preview" className="avatar-large-preview" />
+        ) : (
+          <div className="avatar-large-initials">U</div>
+        )}
+        <div className="profile-pic-helper">
+          <span className="profile-pic-title">Profile Photo / Avatar</span>
+          <span className="profile-pic-desc">Choose a default academic avatar, upload a file, or take a live picture.</span>
+        </div>
+      </div>
+
+      <div className="avatar-methods">
+        <button
+          type="button"
+          className={`avatar-method-btn ${method === 'avatar' ? 'active' : ''}`}
+          onClick={() => { stopCamera(); setMethod('avatar'); }}
+        >
+          Default Avatars
+        </button>
+        <button
+          type="button"
+          className={`avatar-method-btn ${method === 'upload' ? 'active' : ''}`}
+          onClick={() => { stopCamera(); setMethod('upload'); }}
+        >
+          Upload Photo
+        </button>
+        <button
+          type="button"
+          className={`avatar-method-btn ${method === 'camera' ? 'active' : ''}`}
+          onClick={() => { setMethod('camera'); }}
+        >
+          Take Picture
+        </button>
+      </div>
+
+      <div className="avatar-method-content">
+        {method === 'avatar' && (
+          <div className="avatar-grid">
+            {DEFAULT_AVATARS.map(av => {
+              const url = makeAvatarDataUrl(av.emoji, av.bg);
+              return (
+                <button
+                  key={av.id}
+                  type="button"
+                  className={`avatar-grid-item ${value === url ? 'selected' : ''}`}
+                  onClick={() => onChange(url)}
+                  title={av.label}
+                >
+                  {av.emoji}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {method === 'upload' && (
+          <label className="upload-panel">
+            <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileUpload} />
+            <div className="upload-icon">📁</div>
+            <span className="upload-text">Click to choose image file from device</span>
+          </label>
+        )}
+
+        {method === 'camera' && (
+          <div className="webcam-panel">
+            {cameraActive ? (
+              <>
+                <video ref={videoRef} className="webcam-video-preview" playsInline muted></video>
+                <div className="webcam-controls">
+                  <button type="button" className="btn btn-secondary" onClick={stopCamera}>Cancel</button>
+                  <button type="button" className="btn" onClick={capturePhoto}>Capture Photo</button>
+                </div>
+              </>
+            ) : (
+              <button type="button" className="btn btn-secondary" onClick={startCamera}>
+                📷 Start Web Camera
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function StudyBackground() {
   const icons = [
@@ -131,6 +317,7 @@ function ProfileModalContent({ currentUser, setCurrentUser, db, showToast }) {
   // Tab 1: Profile State
   const [mobile, setMobile] = useState(currentUser.mobile || '');
   const [bio, setBio] = useState(currentUser.bio || '');
+  const [profilePic, setProfilePic] = useState(currentUser.profilePic || '');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   // Tab 2: Security State
@@ -182,6 +369,7 @@ function ProfileModalContent({ currentUser, setCurrentUser, db, showToast }) {
           userId: currentUser.id || currentUser._id,
           mobile,
           bio,
+          profilePic,
           notifications: currentUser.notifications || { email: true, sms: false }
         })
       });
@@ -370,12 +558,6 @@ function ProfileModalContent({ currentUser, setCurrentUser, db, showToast }) {
         >
           Preferences
         </button>
-        <button 
-          className={`profile-tab-btn ${activeTab === 'exporter' ? 'active' : ''}`}
-          onClick={() => setActiveTab('exporter')}
-        >
-          Export Data
-        </button>
       </div>
 
       {/* Main Content Pane */}
@@ -415,7 +597,7 @@ function ProfileModalContent({ currentUser, setCurrentUser, db, showToast }) {
                   className="input-field" 
                   placeholder="Enter 10-digit number"
                   value={mobile}
-                  onChange={e => setMobile(e.target.value)}
+                  onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   required
                 />
               </div>
@@ -430,6 +612,11 @@ function ProfileModalContent({ currentUser, setCurrentUser, db, showToast }) {
                   onChange={e => setBio(e.target.value)}
                   style={{ resize: 'none', fontFamily: 'inherit' }}
                 />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Profile Picture</label>
+                <ProfilePictureSelector value={profilePic} onChange={setProfilePic} />
               </div>
 
               <button type="submit" className="btn" disabled={isSavingProfile} style={{ width: '100%', marginTop: '8px' }}>
@@ -555,27 +742,6 @@ function ProfileModalContent({ currentUser, setCurrentUser, db, showToast }) {
             </form>
           </div>
         )}
-
-        {activeTab === 'exporter' && (
-          <div>
-            <h3 className="profile-section-title">Data Exporter</h3>
-            <div style={{ background: 'var(--bg-item)', border: '1px solid var(--border-color)', padding: '16px', borderRadius: 'var(--radius-md)', marginBottom: '20px', lineHeight: '1.5' }}>
-              <p style={{ color: 'var(--text-main)', fontSize: '0.9rem', marginBottom: '8px', fontWeight: '500' }}>Export Academic & Personal History</p>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                Download a secure JSON archive containing all your smart classroom metadata, including profile information, course registration, attendance, assignment logs, and quiz performance.
-              </p>
-            </div>
-            
-            <button className="btn" onClick={handleExportData} style={{ width: '100%' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '8px', verticalAlign: 'middle' }}>
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              <span style={{ verticalAlign: 'middle' }}>Export My Data (`my_classroom_data.json`)</span>
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -616,6 +782,7 @@ export default function App() {
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authMobile, setAuthMobile] = useState('');
+  const [authProfilePic, setAuthProfilePic] = useState('');
 
   // Initialize dark theme from localStorage on mount
   useEffect(() => {
@@ -640,7 +807,6 @@ export default function App() {
   const syncCache = async () => {
     try {
       const endpoints = [
-        { name: 'courses', path: '/courses' },
         { name: 'notes', path: '/notes' },
         { name: 'assignments', path: '/assignments' },
         { name: 'submissions', path: '/submissions' },
@@ -688,7 +854,7 @@ export default function App() {
           setAuthMode('login');
         } else {
           setShowLanding(true);
-          const landingSections = ['#features', '#how-it-works', '#benefits', '#testimonials', '#faqs', '#contact'];
+          const landingSections = ['#features', '#how-it-works', '#benefits', '#faqs', '#contact'];
           if (hash && hash !== '#' && !landingSections.includes(hash)) {
             window.location.hash = '';
           }
@@ -719,8 +885,15 @@ export default function App() {
     e.preventDefault();
     if (!authEmail || !authPassword) return;
 
-    const email = authEmail.trim();
+    const email = authEmail.trim().replace(/\s+/g, '').toLowerCase();
     const password = authPassword;
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showToast("Please enter a valid email address without spaces.", "danger");
+      return;
+    }
 
     if (authMode === 'login') {
       try {
@@ -762,7 +935,7 @@ export default function App() {
         const res = await fetch(`${API_BASE}/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: authName.trim(), email, password, role: authRole, mobile: authMobile })
+          body: JSON.stringify({ name: authName.trim(), email, password, role: authRole, mobile: authMobile, profilePic: authProfilePic })
         });
         const data = await res.json();
         if (res.ok) {
@@ -773,6 +946,7 @@ export default function App() {
           setAuthEmail('');
           setAuthPassword('');
           setAuthMobile('');
+          setAuthProfilePic('');
           window.location.hash = 'dashboard';
         } else {
           showToast(data.error || 'Registration failed.', 'danger');
@@ -837,71 +1011,154 @@ export default function App() {
       {/* 1. AUTH SCREEN OVERLAY */}
       {!currentUser && !showLanding && (
         <div id="auth-overlay" className="auth-wrapper">
-          <div className="auth-card">
-            <div className="auth-header">
-              <div className="auth-logo">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                  <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
-                </svg>
+          {authMode === 'login' ? (
+            /* DEDICATED LOGIN EXPERIENCE */
+            <div className="auth-card">
+              <div className="auth-header">
+                <div className="auth-logo">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
+                  </svg>
+                </div>
+                <h1 className="auth-title">Welcome Back</h1>
+                <p className="auth-subtitle">Log in to manage your smart classroom hub</p>
               </div>
-              <h1 className="auth-title">Classroom AI</h1>
-              <p className="auth-subtitle">Smart Learning & Management Portal</p>
-            </div>
 
-            <div className="auth-tabs">
-              <div className={`auth-tab ${authMode === 'login' ? 'active' : ''}`} onClick={() => { window.location.hash = 'login'; }}>Login</div>
-              <div className={`auth-tab ${authMode === 'signup' ? 'active' : ''}`} onClick={() => { window.location.hash = 'signup'; }}>Sign Up</div>
-            </div>
+              <form onSubmit={handleAuthSubmit} noValidate>
+                <div className="form-group">
+                  <label className="form-label">Are you a Student or Teacher?</label>
+                  <div className="auth-tabs" style={{ marginBottom: 0 }}>
+                    <div className={`auth-tab ${authRole === 'student' ? 'active' : ''}`} onClick={() => setAuthRole('student')}>Student</div>
+                    <div className={`auth-tab ${authRole === 'teacher' ? 'active' : ''}`} onClick={() => setAuthRole('teacher')}>Teacher</div>
+                  </div>
+                </div>
 
-            <div className="form-group">
-              <label className="form-label">Are you a Teacher or Student?</label>
-              <div className="auth-tabs" style={{ marginBottom: 0 }}>
-                <div className={`auth-tab ${authRole === 'student' ? 'active' : ''}`} onClick={() => setAuthRole('student')}>Student</div>
-                <div className={`auth-tab ${authRole === 'teacher' ? 'active' : ''}`} onClick={() => setAuthRole('teacher')}>Teacher</div>
+                <div className="form-group">
+                  <label className="form-label">Email Address</label>
+                  <input 
+                    type="email" 
+                    className="input-field" 
+                    placeholder="name@school.edu" 
+                    required 
+                    autoComplete="off"
+                    value={authEmail} 
+                    onChange={e => setAuthEmail(e.target.value.replace(/\s+/g, '').toLowerCase())} 
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Password</label>
+                  <input 
+                    type="password" 
+                    className="input-field" 
+                    placeholder="••••••••" 
+                    required 
+                    autoComplete="current-password"
+                    value={authPassword} 
+                    onChange={e => setAuthPassword(e.target.value)} 
+                  />
+                </div>
+
+                <button type="submit" className="btn" style={{ width: '100%', marginTop: '10px' }}>
+                  <span>Continue to Portal</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </form>
+
+              <div className="auth-footer">
+                <span>Don't have an account? </span>
+                <a href="#signup" className="auth-link" onClick={() => { setAuthEmail(''); setAuthPassword(''); setAuthName(''); window.location.hash = 'signup'; }}>
+                  Sign Up
+                </a>
               </div>
             </div>
+          ) : (
+            /* DEDICATED SIGNUP EXPERIENCE */
+            <div className="auth-card signup-card">
+              <div className="auth-header">
+                <div className="auth-logo">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
+                  </svg>
+                </div>
+                <h1 className="auth-title">Create Account</h1>
+                <p className="auth-subtitle">Join the Smart Classroom Assistant ecosystem</p>
+              </div>
 
-            <form onSubmit={handleAuthSubmit}>
-              {authMode === 'signup' && (
-                <>
+              <form onSubmit={handleAuthSubmit} noValidate autoComplete="off">
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div className="form-group">
                     <label className="form-label">Full Name</label>
-                    <input type="text" className="input-field" placeholder="Enter your name" required value={authName} onChange={e => setAuthName(e.target.value)} />
+                    <input type="text" className="input-field" placeholder="Enter your name" required autoComplete="off" value={authName} onChange={e => setAuthName(e.target.value)} />
                   </div>
                   <div className="form-group">
                     <label className="form-label">Mobile Number</label>
-                    <input type="tel" className="input-field" placeholder="10-digit mobile number" required value={authMobile} onChange={e => setAuthMobile(e.target.value)} />
+                    <input 
+                      type="tel" 
+                      className="input-field" 
+                      placeholder="10-digit number" 
+                      required 
+                      autoComplete="off"
+                      value={authMobile} 
+                      onChange={e => setAuthMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} 
+                    />
                   </div>
-                </>
-              )}
+                </div>
 
-              <div className="form-group">
-                <label className="form-label">Email Address</label>
-                <input type="email" className="input-field" placeholder="name@school.edu" required value={authEmail} onChange={e => setAuthEmail(e.target.value)} />
+                <div className="form-group">
+                  <label className="form-label">Are you a Student or Teacher?</label>
+                  <div className="auth-tabs">
+                    <div className={`auth-tab ${authRole === 'student' ? 'active' : ''}`} onClick={() => setAuthRole('student')}>Student</div>
+                    <div className={`auth-tab ${authRole === 'teacher' ? 'active' : ''}`} onClick={() => setAuthRole('teacher')}>Teacher</div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Email Address</label>
+                    <input 
+                      type="email" 
+                      className="input-field" 
+                      placeholder="name@school.edu" 
+                      required 
+                      autoComplete="off"
+                      value={authEmail} 
+                      onChange={e => setAuthEmail(e.target.value.replace(/\s+/g, '').toLowerCase())} 
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Password</label>
+                    <input type="password" className="input-field" placeholder="••••••••" required autoComplete="new-password" value={authPassword} onChange={e => setAuthPassword(e.target.value)} />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Choose Profile Picture</label>
+                  <ProfilePictureSelector value={authProfilePic} onChange={setAuthProfilePic} />
+                </div>
+
+                <button type="submit" className="btn" style={{ width: '100%', marginTop: '10px' }}>
+                  <span>Register & Enter Portal</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </form>
+
+              <div className="auth-footer">
+                <span>Already have an account? </span>
+                <a href="#login" className="auth-link" onClick={() => { setAuthEmail(''); setAuthPassword(''); setAuthName(''); window.location.hash = 'login'; }}>
+                  Login
+                </a>
               </div>
-
-              <div className="form-group">
-                <label className="form-label">Password</label>
-                <input type="password" className="input-field" placeholder="••••••••" required value={authPassword} onChange={e => setAuthPassword(e.target.value)} />
-              </div>
-
-              <button type="submit" className="btn" style={{ width: '100%', marginTop: '10px' }}>
-                <span>Continue to Portal</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </button>
-            </form>
-
-            <div className="auth-footer">
-              <span>{authMode === 'login' ? "Don't have an account? " : "Already have an account? "}</span>
-              <a href="#" className="auth-link" onClick={(e) => { e.preventDefault(); window.location.hash = authMode === 'login' ? 'signup' : 'login'; }}>
-                {authMode === 'login' ? 'Sign Up' : 'Login'}
-              </a>
             </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -967,7 +1224,7 @@ export default function App() {
                 <li className={`nav-item ${activeView === 'settings' ? 'active' : ''}`}>
                   <a href="#" onClick={(e) => { e.preventDefault(); navigateTo('settings') }}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <span>Help & AI Setup</span>
+                    <span>AI Engine Setup</span>
                   </a>
                 </li>
               </ul>
@@ -985,7 +1242,7 @@ export default function App() {
                   />
                 )}
               >
-                <div className="avatar">{currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}</div>
+                {renderUserAvatar(currentUser)}
                 <div className="user-info">
                   <span className="user-name">{currentUser.name}</span>
                   <span className="user-role">{currentUser.role.toUpperCase()}</span>

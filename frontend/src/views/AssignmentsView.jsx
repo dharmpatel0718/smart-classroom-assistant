@@ -5,7 +5,6 @@ export default function AssignmentsView({ currentUser, db, syncCache, showToast,
   const role = currentUser.role;
   const assignments = db.assignments || [];
   const submissions = db.submissions || [];
-  const courses = db.courses || [];
 
   // ==========================================
   // TEACHER MODALS & SUBMISSIONS
@@ -13,7 +12,6 @@ export default function AssignmentsView({ currentUser, db, syncCache, showToast,
 
   const CreateAssignmentModal = () => {
     const [title, setTitle] = useState('');
-    const [courseId, setCourseId] = useState(courses[0]?.id || '');
     const [dueDate, setDueDate] = useState('');
     const [maxPoints, setMaxPoints] = useState(100);
     const [description, setDescription] = useState('');
@@ -22,7 +20,7 @@ export default function AssignmentsView({ currentUser, db, syncCache, showToast,
       e.preventDefault();
       if (!title || !description || !dueDate) return;
 
-      const payload = { title, description, courseId, dueDate, maxPoints: parseInt(maxPoints, 10) };
+      const payload = { title, description, dueDate, maxPoints: parseInt(maxPoints, 10) };
       try {
         const res = await fetch(`${API_BASE}/assignments`, {
           method: 'POST',
@@ -47,14 +45,6 @@ export default function AssignmentsView({ currentUser, db, syncCache, showToast,
         <div className="form-group">
           <label className="form-label">Assignment Title</label>
           <input type="text" className="input-field" placeholder="e.g. SDLC Case Study" required value={title} onChange={e => setTitle(e.target.value)} />
-        </div>
-        <div className="form-group">
-          <label className="form-label">Select Course</label>
-          <select className="input-field" value={courseId} onChange={e => setCourseId(e.target.value)} required>
-            {courses.map(c => (
-              <option key={c.id} value={c.id}>{c.code} - {c.name}</option>
-            ))}
-          </select>
         </div>
         <div className="form-group">
           <label className="form-label">Due Date</label>

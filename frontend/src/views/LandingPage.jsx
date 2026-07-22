@@ -149,30 +149,6 @@ export default function LandingPage({ onLogin, onSignup }) {
     }
   ];
 
-  const testimonials = [
-    {
-      quote: "SmartClass AI helped me prep for my midterms. The AI generated quizzes are exactly what I needed to test myself!",
-      name: "Maharshi P.",
-      role: "Computer Science Student",
-      stars: 5,
-      avatar: "M"
-    },
-    {
-      quote: "Drafting practice questions used to take me hours. Now I just upload my slides and get a high-quality quiz in seconds.",
-      name: "Dr. Sarah Jenkins",
-      role: "Professor of Artificial Intelligence",
-      stars: 5,
-      avatar: "S"
-    },
-    {
-      quote: "The analytics chart showing my attendance rate really keeps me on track. Super clean interface!",
-      name: "Alex Smith",
-      role: "Software Engineering Student",
-      stars: 5,
-      avatar: "A"
-    }
-  ];
-
   const faqs = [
     {
       question: "How does the AI generate summaries and quizzes?",
@@ -204,7 +180,6 @@ export default function LandingPage({ onLogin, onSignup }) {
           <a href="#features" style={{ color: 'var(--text-main)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = 'var(--color-primary)'} onMouseOut={e => e.target.style.color = 'var(--text-main)'}>Features</a>
           <a href="#how-it-works" style={{ color: 'var(--text-main)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = 'var(--color-primary)'} onMouseOut={e => e.target.style.color = 'var(--text-main)'}>How It Works</a>
           <a href="#benefits" style={{ color: 'var(--text-main)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = 'var(--color-primary)'} onMouseOut={e => e.target.style.color = 'var(--text-main)'}>Benefits</a>
-          <a href="#testimonials" style={{ color: 'var(--text-main)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = 'var(--color-primary)'} onMouseOut={e => e.target.style.color = 'var(--text-main)'}>Testimonials</a>
           <a href="#faqs" style={{ color: 'var(--text-main)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = 'var(--color-primary)'} onMouseOut={e => e.target.style.color = 'var(--text-main)'}>FAQs</a>
           <a href="#contact" style={{ color: 'var(--text-main)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = 'var(--color-primary)'} onMouseOut={e => e.target.style.color = 'var(--text-main)'}>Contact</a>
         </div>
@@ -216,7 +191,7 @@ export default function LandingPage({ onLogin, onSignup }) {
 
       {/* ── HERO SECTION ── */}
       <section className="landing-hero">
-        <div className="hero-badge">🎓 College Project 2026</div>
+        <div className="hero-badge">🎓 2026</div>
         <h1 className="hero-title">
           Smart Classroom
           <span className="hero-title-accent"> Assistant</span>
@@ -346,37 +321,6 @@ export default function LandingPage({ onLogin, onSignup }) {
               ))}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ── TESTIMONIALS ── */}
-      <section id="testimonials" className="landing-section" style={{ background: 'linear-gradient(180deg, #f9f9fb 0%, var(--bg-main) 100%)' }}>
-        <div className="section-header">
-          <div className="section-badge">💬 Testimonials</div>
-          <h2 className="section-title">What Users Are Saying</h2>
-          <p className="section-subtitle">Feedback from teachers and students who tested the SmartClass platform.</p>
-        </div>
-
-        <div className="testimonials-grid">
-          {testimonials.map((t, i) => (
-            <div key={i} className="testimonial-card">
-              <div>
-                <div className="testimonial-stars">
-                  {Array.from({ length: t.stars }).map((_, sIdx) => (
-                    <span key={sIdx}>★</span>
-                  ))}
-                </div>
-                <p className="testimonial-quote">"{t.quote}"</p>
-              </div>
-              <div className="testimonial-user">
-                <div className="testimonial-avatar">{t.avatar}</div>
-                <div className="testimonial-details">
-                  <span className="testimonial-name">{t.name}</span>
-                  <span className="testimonial-role">{t.role}</span>
-                </div>
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -516,7 +460,7 @@ export default function LandingPage({ onLogin, onSignup }) {
           SmartClass AI
         </div>
         <p className="footer-credits">
-          Designed & Built by <strong>Dharm Patel</strong>, <strong>Jeel Patel</strong>, <strong>Dhairya Patel</strong> & <strong>Devansh Patel</strong> · College Project 2026
+          Designed & Built by <strong>Dharm Patel</strong>, <strong>Jeel Patel</strong>, <strong>Dhairya Patel</strong> & <strong>Devansh Patel</strong> · 2026
         </p>
         <p className="footer-stack">React.js · Python Flask · MongoDB Atlas · CSS3</p>
       </footer>
